@@ -1,0 +1,24 @@
+# lscpu output:
+# CPU(s):                                  72
+# On-line CPU(s) list:                     0-71
+# Model name:                              Intel(R) Xeon(R) Gold 5220 CPU @ 2.20GHz
+# Thread(s) per core:                      1
+# Core(s) per socket:                      18
+# Socket(s):                               4
+# NUMA node(s):                            4
+# NUMA node0 CPU(s):                       0-17
+# NUMA node1 CPU(s):                       18-35
+# NUMA node2 CPU(s):                       36-53
+# NUMA node3 CPU(s):                       54-71
+
+graph	policy	threads	triangles	min_s
+ca-AstroPh	close	8	1351441	0.0126
+ca-AstroPh	spread	8	1351441	0.0124
+ca-CondMat	close	8	173361	0.0022
+ca-CondMat	spread	8	173361	0.0022
+ca-HepTh	close	8	28339	0.0005
+ca-HepTh	spread	8	28339	0.0005
+facebook_combined	close	8	1612010	0.0082
+facebook_combined	spread	8	1612010	0.0080
+K_500	close	8	20708500	0.0098
+K_500	spread	8	20708500	0.0098

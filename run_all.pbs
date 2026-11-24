@@ -1,0 +1,35 @@
+#!/bin/bash
+#PBS -N triangle_bench
+#PBS -o triangle_bench.out
+#PBS -e triangle_bench.err
+#PBS -q shortCPUQ
+#PBS -l walltime=00:30:00
+#PBS -l select=1:ncpus=8:mem=16gb
+
+# Vai alla directory del progetto (PBS parte dalla home)
+cd $PBS_O_WORKDIR
+
+# Carica i moduli necessari
+# (Controlla con 'module avail' quali sono i nomi esatti)
+module load GCC/13.3.0
+# Se esiste un modulo Python, caricalo. Altrimenti usa quello di sistema
+# module load Python/3.9.10
+
+# Compila tutti i binari
+make clean
+make
+
+# Esegui la validazione (correttezza)
+make verify
+
+# Esegui tutti gli esperimenti
+bash scripts/run_exp1_scaling.sh
+bash scripts/run_exp2_scheduling.sh
+bash scripts/run_exp3_intersection.sh
+bash scripts/run_exp4_affinity.sh
+
+# Genera i metadati e i plot
+python3 scripts/graph_metadata.py
+python3 scripts/plot_results.py
+
+echo "Job completed successfully."

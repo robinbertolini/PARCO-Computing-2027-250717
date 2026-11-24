@@ -1,0 +1,11 @@
+Loading GCC/13.3.0
+  Loading requirement: GCCcore/13.3.0 zlib/1.3.1-GCCcore-13.3.0
+    binutils/2.42-GCCcore-13.3.0
+Traceback (most recent call last):
+  File "/home/robin.bertolini/Deliverable1/scripts/plot_results.py", line 324, in <module>
+    main()
+  File "/home/robin.bertolini/Deliverable1/scripts/plot_results.py", line 312, in main
+    fig_affinity(pdf)
+  File "/home/robin.bertolini/Deliverable1/scripts/plot_results.py", line 257, in fig_affinity
+    by.setdefault(r["graph"], {})[r["policy"]] = float(r["min_s"]) * 1e3
+KeyError: 'min_s'

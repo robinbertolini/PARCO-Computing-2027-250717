@@ -47,20 +47,8 @@ $(BINDIR)/tc_omp_static: $(SRCDIR)/tc_omp_static.c $(SRCDIR)/tc_common.h
 $(BINDIR)/tc_omp_binary: $(SRCDIR)/tc_omp_binary.c $(SRCDIR)/tc_common.h
 	$(CC) $(CFLAGS) $(OMPFLAG) $< -o $@
 
-# ── Correctness check on K_20 (C(20,3)=1140 triangles) ──────────────────────
+# ── Correctness check: tiny graphs with known triangle counts ───────────────
 verify: all
-	@python3 -c " \
-	with open('/tmp/k20.txt','w') as f: \
-	    [f.write(f'{i} {j}\n') for i in range(20) for j in range(i+1,20)]"
-	@echo "Expected: 1140 triangles"
-	@for b in $(TARGETS); do \
-	    result=$$($$b /tmp/k20.txt 2>/dev/null | grep 'triangles =' | grep -oP '[0-9]+$$'); \
-	    if [ "$$result" = "1140" ]; then \
-	        echo "  ✓ $$(basename $$b): $$result"; \
-	    else \
-	        echo "  ✗ $$(basename $$b): $$result  ← WRONG"; \
-	    fi; \
-	done
-
+	@python3 scripts/validate_tiny.py
 clean:
 	rm -rf $(BINDIR)

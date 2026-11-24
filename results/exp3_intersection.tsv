@@ -1,0 +1,6 @@
+graph	threads	triangles_ptr	time_ptr	triangles_bin	time_bin	ratio_bin_over_ptr
+ca-AstroPh	8	1351441	0.0125	1351441	0.0240	1.92
+ca-CondMat	8	173361	0.0022	173361	0.0031	1.41
+ca-HepTh	8	28339	0.0005	28339	0.0006	1.20
+facebook_combined	8	1612010	0.0081	1612010	0.0182	2.25
+K_500	8	20708500	0.0098	20708500	0.0892	9.10
