@@ -3,12 +3,12 @@
 #include <stdbool.h>
 #include <time.h>
 
-// Struttura per memorizzare un arco
+// Structure to save an edge (u, v) in the graph
 typedef struct {
     int u, v;
 } Edge;
 
-// Funzione di comparazione per qsort (ordina per u, poi per v)
+// Comparating function for THE qsort (sort u first, then by v)
 int compare_edges(const void* a, const void* b) {
     Edge* ea = (Edge*)a;
     Edge* eb = (Edge*)b;
@@ -16,11 +16,11 @@ int compare_edges(const void* a, const void* b) {
     return ea->v - eb->v;
 }
 
-// Funzione per leggere il grafo da file (formato SNAP: "u v")
+// Function reads edges from a file, ignoring comments and self-loops, and stores them in an array of Edge structures.
 void read_graph(const char* filename, int* num_nodes, int* num_edges, Edge** edges) {
     FILE* file = fopen(filename, "r");
     if (!file) {
-        perror("Errore nell'apertura del file");
+        perror("Errror while opening the file :(");
         exit(EXIT_FAILURE);
     }
 
@@ -30,7 +30,7 @@ void read_graph(const char* filename, int* num_nodes, int* num_edges, Edge** edg
     int max_node = -1;
     int u, v;
 
-    // Legge righe, ignorando commenti (#) o righe vuote
+	// Read lines, ignoring comments (#) or empty lines
     char line[256];
     while (fgets(line, sizeof(line), file)) {
         if (line[0] == '#' || line[0] == '\n' || line[0] == '\r') continue;
@@ -50,21 +50,21 @@ void read_graph(const char* filename, int* num_nodes, int* num_edges, Edge** edg
         }
     }
     fclose(file);
-    *num_nodes = max_node + 1; // Assumiamo indicizzazione 0-based
+    *num_nodes = max_node + 1; 	// Assuming 0-based indexing, the number of nodes is max_node + 1
 }
 
-// Rimuove duplicati e archi ridondanti (u > v) per creare un grafo semplice
+// Removes duplicates and redundant edges (u > v) to create a simple graph
 int preprocess_edges(int num_edges, Edge* edges) {
-    // Ordina prima per u, poi per v
+    // Sort first by u, then by v
     qsort(edges, num_edges, sizeof(Edge), compare_edges);
 
     int unique_count = 0;
     for (int i = 0; i < num_edges; i++) {
-        // Normalizza l'arco: u deve essere < v
+        // Normalize the edge: u should be < v
         int u = edges[i].u < edges[i].v ? edges[i].u : edges[i].v;
         int v = edges[i].u < edges[i].v ? edges[i].v : edges[i].u;
         
-        // Salta i duplicati
+        // Skip duplicates
         if (unique_count > 0 && edges[unique_count - 1].u == u && edges[unique_count - 1].v == v) {
             continue;
         }
@@ -75,12 +75,12 @@ int preprocess_edges(int num_edges, Edge* edges) {
     return unique_count;
 }
 
-// Costruisce la matrice CSR per un grafo orientato (u -> v, con u < v)
+// Constructs the CSR matrix for a directed graph (u -> v, with u < v)
 void build_csr(int num_nodes, int num_edges, Edge* edges, int** row_ptr, int** col_idx) {
     *row_ptr = (int*)calloc(num_nodes + 1, sizeof(int));
     *col_idx = (int*)malloc(num_edges * sizeof(int));
 
-    // 1. Conta i gradi (out-degree)
+    // 1. Count the degrees (out-degree)
     for (int i = 0; i < num_edges; i++) {
         (*row_ptr)[edges[i].u + 1]++;
     }
@@ -90,7 +90,7 @@ void build_csr(int num_nodes, int num_edges, Edge* edges, int** row_ptr, int** c
         (*row_ptr)[i + 1] += (*row_ptr)[i];
     }
 
-    // 3. Riempi col_idx (i vicini sono già ordinati perché abbiamo fatto qsort)
+    // 3. Fill col_idx (neighbors are already sorted because we did qsort)
     int* current_pos = (int*)malloc(num_nodes * sizeof(int));
     for (int i = 0; i < num_nodes; i++) current_pos[i] = (*row_ptr)[i];
 
@@ -102,7 +102,7 @@ void build_csr(int num_nodes, int num_edges, Edge* edges, int** row_ptr, int** c
     free(current_pos);
 }
 
-// Funzione di intersezione a due puntatori per contare i vicini comuni
+// Two-pointer intersection function to count common neighbors
 long long intersect_neighborhoods(int start1, int end1, int* col_idx, int start2, int end2) {
     long long count = 0;
     int i = start1;
@@ -124,23 +124,23 @@ long long intersect_neighborhoods(int start1, int end1, int* col_idx, int start2
     return count;
 }
 
-// Funzione principale di conteggio (Seriale)
+// Main counting function (Serial)
 long long count_triangles(int num_nodes, int* row_ptr, int* col_idx) {
     long long total_triangles = 0;
 
-    // Per ogni nodo u
+    // For each node u
     for (int u = 0; u < num_nodes; u++) {
         int start_u = row_ptr[u];
         int end_u = row_ptr[u + 1];
 
-        // Per ogni vicino v di u (solo se v > u, grazie all'orientamento)
+        // For each neighbor v of u (only if v > u, thanks to the orientation)
         for (int i = start_u; i < end_u; i++) {
             int v = col_idx[i];
             
             int start_v = row_ptr[v];
             int end_v = row_ptr[v + 1];
 
-            // Conta i vicini comuni tra N(u) e N(v)
+            // Count common neighbors between N(u) and N(v)
             total_triangles += intersect_neighborhoods(start_u, end_u, col_idx, start_v, end_v);
         }
     }
@@ -158,40 +158,40 @@ int main(int argc, char** argv) {
     int num_edges = 0;
     Edge* edges = NULL;
 
-    printf("--- Avvio Triangle Counting Seriale ---\n");
+    printf("--- Serial Triangle Counting ---\n");
     
-    // 1. Lettura
+	// 1. Read graph
     clock_t start = clock();
     read_graph(filename, &num_nodes, &num_edges, &edges);
     printf("Grafo letto: %d nodi (max ID), %d archi grezzi.\n", num_nodes, num_edges);
 
-    // 2. Preprocessing (Pulizia e ordinamento)
+    // 2. Preprocessing (Cleaning & Sorting)
     int unique_edges = preprocess_edges(num_edges, edges);
     printf("Archi unici e senza self-loop: %d\n", unique_edges);
     clock_t end_read = clock();
 
-    // 3. Costruzione CSR
+    // 3. Constructing CSR
     int* row_ptr = NULL;
     int* col_idx = NULL;
     build_csr(num_nodes, unique_edges, edges, &row_ptr, &col_idx);
     clock_t end_csr = clock();
 
-    // 4. Conteggio Triangoli
+    // 4. # of triangles
     long long triangles = count_triangles(num_nodes, row_ptr, col_idx);
     clock_t end_count = clock();
 
-    // 5. Stampa dei risultati e dei tempi
+	// 5. Print results and timing
     double time_read = ((double)(end_read - start)) / CLOCKS_PER_SEC;
     double time_csr = ((double)(end_csr - end_read)) / CLOCKS_PER_SEC;
     double time_count = ((double)(end_count - end_csr)) / CLOCKS_PER_SEC;
 
-    printf("\n--- RISULTATI ---\n");
-    printf("Numero di Triangoli: %lld\n", triangles);
+    printf("\n--- RESULTS ---\n");
+    printf("Number of  Triangles : %lld\n", triangles);
     printf("\n--- TIMING ---\n");
-    printf("Lettura e Preprocessing: %.4f secondi\n", time_read);
-    printf("Costruzione CSR:         %.4f secondi\n", time_csr);
-    printf("Conteggio (Kernel):      %.4f secondi\n", time_count);
-    printf("Tempo Totale:            %.4f secondi\n", time_read + time_csr + time_count);
+    printf("Reading & Preprocessing: %.4f seconds\n", time_read);
+    printf("Constructing CSR:         %.4f seconds\n", time_csr);
+    printf("Counting (Kernel):      %.4f seconds\n", time_count);
+    printf("Totale Time:            %.4f seconds\n", time_read + time_csr + time_count);
 
     // Clean-up
     free(edges);
