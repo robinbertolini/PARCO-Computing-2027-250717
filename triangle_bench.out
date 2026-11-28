@@ -1,16 +1,24 @@
 rm -rf bin
 mkdir -p bin
-gcc -O3 -std=c11 -Wall -Wextra -march=native src/tc_serial.c -o bin/tc_serial
-gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_dynamic.c -o bin/tc_omp_dynamic
-gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp -DOMP_CHUNK=1 src/tc_omp_dynamic.c -o bin/tc_omp_dyn1
-gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp -DOMP_CHUNK=256 src/tc_omp_dynamic.c -o bin/tc_omp_dyn256
-gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_static.c -o bin/tc_omp_static
-gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_binary.c -o bin/tc_omp_binary
+gcc -O3 -std=c11 -Wall -Wextra -march=native src/tc_serial.c -o bin/tc_serial -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_dynamic.c -o bin/tc_omp_dynamic -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp -DOMP_CHUNK=1 src/tc_omp_dynamic.c -o bin/tc_omp_dyn1 -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp -DOMP_CHUNK=256 src/tc_omp_dynamic.c -o bin/tc_omp_dyn256 -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_static.c -o bin/tc_omp_static -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_binary.c -o bin/tc_omp_binary -lm
   K3                        tc_serial            t=1   expected=     1  got=         1  OK
   K3                        tc_omp_dynamic       t=1   expected=     1  got=         1  OK
   K3                        tc_omp_dynamic       t=2   expected=     1  got=         1  OK
   K3                        tc_omp_dynamic       t=4   expected=     1  got=         1  OK
   K3                        tc_omp_dynamic       t=8   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn1          t=1   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn1          t=2   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn1          t=4   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn1          t=8   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn256        t=1   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn256        t=2   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn256        t=4   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn256        t=8   expected=     1  got=         1  OK
   K3                        tc_omp_static        t=1   expected=     1  got=         1  OK
   K3                        tc_omp_static        t=2   expected=     1  got=         1  OK
   K3                        tc_omp_static        t=4   expected=     1  got=         1  OK
@@ -24,6 +32,14 @@ gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_binary.c -o bin
   K4                        tc_omp_dynamic       t=2   expected=     4  got=         4  OK
   K4                        tc_omp_dynamic       t=4   expected=     4  got=         4  OK
   K4                        tc_omp_dynamic       t=8   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn1          t=1   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn1          t=2   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn1          t=4   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn1          t=8   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn256        t=1   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn256        t=2   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn256        t=4   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn256        t=8   expected=     4  got=         4  OK
   K4                        tc_omp_static        t=1   expected=     4  got=         4  OK
   K4                        tc_omp_static        t=2   expected=     4  got=         4  OK
   K4                        tc_omp_static        t=4   expected=     4  got=         4  OK
@@ -37,6 +53,14 @@ gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_binary.c -o bin
   K5                        tc_omp_dynamic       t=2   expected=    10  got=        10  OK
   K5                        tc_omp_dynamic       t=4   expected=    10  got=        10  OK
   K5                        tc_omp_dynamic       t=8   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn1          t=1   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn1          t=2   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn1          t=4   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn1          t=8   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn256        t=1   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn256        t=2   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn256        t=4   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn256        t=8   expected=    10  got=        10  OK
   K5                        tc_omp_static        t=1   expected=    10  got=        10  OK
   K5                        tc_omp_static        t=2   expected=    10  got=        10  OK
   K5                        tc_omp_static        t=4   expected=    10  got=        10  OK
@@ -50,6 +74,14 @@ gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_binary.c -o bin
   square_diag               tc_omp_dynamic       t=2   expected=     2  got=         2  OK
   square_diag               tc_omp_dynamic       t=4   expected=     2  got=         2  OK
   square_diag               tc_omp_dynamic       t=8   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn1          t=1   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn1          t=2   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn1          t=4   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn1          t=8   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn256        t=1   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn256        t=2   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn256        t=4   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn256        t=8   expected=     2  got=         2  OK
   square_diag               tc_omp_static        t=1   expected=     2  got=         2  OK
   square_diag               tc_omp_static        t=2   expected=     2  got=         2  OK
   square_diag               tc_omp_static        t=4   expected=     2  got=         2  OK
@@ -63,6 +95,14 @@ gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_binary.c -o bin
   two_K3_share_vertex       tc_omp_dynamic       t=2   expected=     2  got=         2  OK
   two_K3_share_vertex       tc_omp_dynamic       t=4   expected=     2  got=         2  OK
   two_K3_share_vertex       tc_omp_dynamic       t=8   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn1          t=1   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn1          t=2   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn1          t=4   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn1          t=8   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn256        t=1   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn256        t=2   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn256        t=4   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn256        t=8   expected=     2  got=         2  OK
   two_K3_share_vertex       tc_omp_static        t=1   expected=     2  got=         2  OK
   two_K3_share_vertex       tc_omp_static        t=2   expected=     2  got=         2  OK
   two_K3_share_vertex       tc_omp_static        t=4   expected=     2  got=         2  OK
@@ -76,6 +116,14 @@ gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_binary.c -o bin
   K3_3_bipartite            tc_omp_dynamic       t=2   expected=     0  got=         0  OK
   K3_3_bipartite            tc_omp_dynamic       t=4   expected=     0  got=         0  OK
   K3_3_bipartite            tc_omp_dynamic       t=8   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn1          t=1   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn1          t=2   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn1          t=4   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn1          t=8   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn256        t=1   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn256        t=2   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn256        t=4   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn256        t=8   expected=     0  got=         0  OK
   K3_3_bipartite            tc_omp_static        t=1   expected=     0  got=         0  OK
   K3_3_bipartite            tc_omp_static        t=2   expected=     0  got=         0  OK
   K3_3_bipartite            tc_omp_static        t=4   expected=     0  got=         0  OK
@@ -89,6 +137,14 @@ gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_binary.c -o bin
   path5                     tc_omp_dynamic       t=2   expected=     0  got=         0  OK
   path5                     tc_omp_dynamic       t=4   expected=     0  got=         0  OK
   path5                     tc_omp_dynamic       t=8   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn1          t=1   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn1          t=2   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn1          t=4   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn1          t=8   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn256        t=1   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn256        t=2   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn256        t=4   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn256        t=8   expected=     0  got=         0  OK
   path5                     tc_omp_static        t=1   expected=     0  got=         0  OK
   path5                     tc_omp_static        t=2   expected=     0  got=         0  OK
   path5                     tc_omp_static        t=4   expected=     0  got=         0  OK
@@ -98,97 +154,131 @@ gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_binary.c -o bin
   path5                     tc_omp_binary        t=4   expected=     0  got=         0  OK
   path5                     tc_omp_binary        t=8   expected=     0  got=         0  OK
 
-✓ ALL TINY TESTS PASSED  (results/tiny_validation.tsv)
+ALL TINY TESTS PASSED (results/tiny_validation.tsv)
+=== ca-AstroPh (serial) ===
+  preproc=0.258126s (load=0.245466 rank=0.000618 build=0.012042) | tri=1351441 | med=0.047050s p90=0.047095s
+=== ca-CondMat (serial) ===
+  preproc=0.117865s (load=0.113064 rank=0.000317 build=0.004484) | tri=173361 | med=0.007813s p90=0.007821s
+=== ca-HepTh (serial) ===
+  preproc=0.056880s (load=0.055633 rank=0.000101 build=0.001146) | tri=28339 | med=0.001308s p90=0.001309s
+=== com-dblp.ungraph (serial) ===
+  preproc=0.693203s (load=0.641015 rank=0.003592 build=0.048596) | tri=2224385 | med=0.080015s p90=0.080097s
+=== facebook_combined (serial) ===
+  preproc=0.071443s (load=0.065720 rank=0.000260 build=0.005463) | tri=1612010 | med=0.027284s p90=0.027368s
+=== K_500 (serial) ===
+  preproc=0.112630s (load=0.109519 rank=0.000381 build=0.002730) | tri=20708500 | med=0.035452s p90=0.035529s
+Done -> results/exp0_baseline.tsv
 === ca-AstroPh ===
-  t=1  tri=1351441    min=0.0444    med=0.0444    p90=0.0444    speedup=1.0000x eff=100.0%
-  t=2  tri=1351441    min=0.0240    med=0.0240    p90=0.0240    speedup=1.8500x eff=92.5%
-  t=4  tri=1351441    min=0.0158    med=0.0161    p90=0.0166    speedup=2.8101x eff=70.3%
-  t=8  tri=1351441    min=0.0127    med=0.0128    p90=0.0131    speedup=3.4961x eff=43.7%
+  t=1  tri=1351441    min=0.039547 med=0.039580 p90=0.039600 S_p1=1.0000x (100.0%) S_ser=1.1887x
+  t=2  tri=1351441    min=0.019891 med=0.019944 p90=0.020252 S_p1=1.9846x (99.2%) S_ser=2.3591x
+  t=4  tri=1351441    min=0.013279 med=0.013339 p90=0.013472 S_p1=2.9672x (74.2%) S_ser=3.5273x
+  t=8  tri=1351441    min=0.010160 med=0.010189 p90=0.010217 S_p1=3.8846x (48.6%) S_ser=4.6177x
 
 === ca-CondMat ===
-  t=1  tri=173361     min=0.0074    med=0.0075    p90=0.0077    speedup=1.0000x eff=100.0%
-  t=2  tri=173361     min=0.0039    med=0.0039    p90=0.0039    speedup=1.8974x eff=94.9%
-  t=4  tri=173361     min=0.0025    med=0.0028    p90=0.0029    speedup=2.9600x eff=74.0%
-  t=8  tri=173361     min=0.0022    med=0.0024    p90=0.0024    speedup=3.3636x eff=42.0%
+  t=1  tri=173361     min=0.006818 med=0.006826 p90=0.006834 S_p1=1.0000x (100.0%) S_ser=1.1446x
+  t=2  tri=173361     min=0.003665 med=0.003674 p90=0.004353 S_p1=1.8579x (92.9%) S_ser=2.1266x
+  t=4  tri=173361     min=0.002303 med=0.002519 p90=0.004809 S_p1=2.7098x (67.7%) S_ser=3.1016x
+  t=8  tri=173361     min=0.001657 med=0.002133 p90=0.002740 S_p1=3.2002x (40.0%) S_ser=3.6629x
 
 === ca-HepTh ===
-  t=1  tri=28339      min=0.0013    med=0.0013    p90=0.0013    speedup=1.0000x eff=100.0%
-  t=2  tri=28339      min=0.0008    med=0.0008    p90=0.0008    speedup=1.6250x eff=81.2%
-  t=4  tri=28339      min=0.0005    med=0.0006    p90=0.0006    speedup=2.6000x eff=65.0%
-  t=8  tri=28339      min=0.0005    med=0.0005    p90=0.0005    speedup=2.6000x eff=32.5%
+  t=1  tri=28339      min=0.001160 med=0.001163 p90=0.001171 S_p1=1.0000x (100.0%) S_ser=1.1247x
+  t=2  tri=28339      min=0.000757 med=0.001416 p90=0.001433 S_p1=0.8213x (41.1%) S_ser=0.9237x
+  t=4  tri=28339      min=0.000617 med=0.000685 p90=0.001118 S_p1=1.6978x (42.4%) S_ser=1.9095x
+  t=8  tri=28339      min=0.000443 med=0.000607 p90=0.000631 S_p1=1.9160x (23.9%) S_ser=2.1549x
+
+=== com-dblp.ungraph ===
+  t=1  tri=2224385    min=0.070844 med=0.070895 p90=0.070908 S_p1=1.0000x (100.0%) S_ser=1.1286x
+  t=2  tri=2224385    min=0.035955 med=0.036027 p90=0.036420 S_p1=1.9678x (98.4%) S_ser=2.2210x
+  t=4  tri=2224385    min=0.019749 med=0.019762 p90=0.019831 S_p1=3.5874x (89.7%) S_ser=4.0489x
+  t=8  tri=2224385    min=0.011227 med=0.011238 p90=0.011254 S_p1=6.3085x (78.9%) S_ser=7.1200x
 
 === facebook_combined ===
-  t=1  tri=1612010    min=0.0252    med=0.0252    p90=0.0252    speedup=1.0000x eff=100.0%
-  t=2  tri=1612010    min=0.0131    med=0.0132    p90=0.0133    speedup=1.9237x eff=96.2%
-  t=4  tri=1612010    min=0.0092    med=0.0098    p90=0.0099    speedup=2.7391x eff=68.5%
-  t=8  tri=1612010    min=0.0082    med=0.0084    p90=0.0087    speedup=3.0732x eff=38.4%
+  t=1  tri=1612010    min=0.022387 med=0.022409 p90=0.022574 S_p1=1.0000x (100.0%) S_ser=1.2175x
+  t=2  tri=1612010    min=0.011528 med=0.011540 p90=0.011627 S_p1=1.9419x (97.1%) S_ser=2.3643x
+  t=4  tri=1612010    min=0.008073 med=0.008077 p90=0.008139 S_p1=2.7744x (69.4%) S_ser=3.3780x
+  t=8  tri=1612010    min=0.006389 med=0.006394 p90=0.006856 S_p1=3.5047x (43.8%) S_ser=4.2671x
 
 === K_500 ===
-  t=1  tri=20708500   min=0.0298    med=0.0298    p90=0.0301    speedup=1.0000x eff=100.0%
-  t=2  tri=20708500   min=0.0168    med=0.0168    p90=0.0168    speedup=1.7738x eff=88.7%
-  t=4  tri=20708500   min=0.0109    med=0.0117    p90=0.0119    speedup=2.7339x eff=68.3%
-  t=8  tri=20708500   min=0.0098    med=0.0100    p90=0.0103    speedup=3.0408x eff=38.0%
+  t=1  tri=20708500   min=0.020077 med=0.020084 p90=0.020173 S_p1=1.0000x (100.0%) S_ser=1.7652x
+  t=2  tri=20708500   min=0.011298 med=0.011302 p90=0.011495 S_p1=1.7770x (88.8%) S_ser=3.1368x
+  t=4  tri=20708500   min=0.007569 med=0.007574 p90=0.007636 S_p1=2.6517x (66.3%) S_ser=4.6807x
+  t=8  tri=20708500   min=0.006106 med=0.006125 p90=0.007037 S_p1=3.2790x (41.0%) S_ser=5.7881x
 
-Done → results/exp1_scaling.tsv
+Done -> results/exp1_scaling.tsv
 === ca-AstroPh ===
-  static      tri=1351441     min=0.0480    
-  dyn1        tri=1351441     min=0.0132    
-  dyn64       tri=1351441     min=0.0125    
-  dyn256      tri=1351441     min=0.0215    
+  static    tri=1351441     min=0.044871  med=0.045243  p90=0.045392
+  dyn1      tri=1351441     min=0.006242  med=0.006248  p90=0.006526
+  dyn64     tri=1351441     min=0.010157  med=0.010198  p90=0.010216
+  dyn256    tri=1351441     min=0.013849  med=0.014336  p90=0.016295
 
 === ca-CondMat ===
-  static      tri=173361      min=0.0088    
-  dyn1        tri=173361      min=0.0061    
-  dyn64       tri=173361      min=0.0023    
-  dyn256      tri=173361      min=0.0037    
+  static    tri=173361      min=0.007731  med=0.007748  p90=0.007822
+  dyn1      tri=173361      min=0.001879  med=0.001882  p90=0.003281
+  dyn64     tri=173361      min=0.001656  med=0.001763  p90=0.002932
+  dyn256    tri=173361      min=0.002460  med=0.002581  p90=0.004813
 
 === ca-HepTh ===
-  static      tri=28339       min=0.0015    
-  dyn1        tri=28339       min=0.0022    
-  dyn64       tri=28339       min=0.0005    
-  dyn256      tri=28339       min=0.0006    
+  static    tri=28339       min=0.001249  med=0.001793  p90=0.003186
+  dyn1      tri=28339       min=0.000668  med=0.001138  p90=0.001163
+  dyn64     tri=28339       min=0.000665  med=0.000703  p90=0.000916
+  dyn256    tri=28339       min=0.000509  med=0.001643  p90=0.001670
+
+=== com-dblp.ungraph ===
+  static    tri=2224385     min=0.076084  med=0.076204  p90=0.076504
+  dyn1      tri=2224385     min=0.022935  med=0.022971  p90=0.022988
+  dyn64     tri=2224385     min=0.011220  med=0.011238  p90=0.011256
+  dyn256    tri=2224385     min=0.013904  med=0.013958  p90=0.013985
 
 === facebook_combined ===
-  static      tri=1612010     min=0.0232    
-  dyn1        tri=1612010     min=0.0042    
-  dyn64       tri=1612010     min=0.0080    
-  dyn256      tri=1612010     min=0.0152    
+  static    tri=1612010     min=0.022891  med=0.023110  p90=0.023236
+  dyn1      tri=1612010     min=0.003639  med=0.003651  p90=0.005106
+  dyn64     tri=1612010     min=0.006383  med=0.006392  p90=0.006397
+  dyn256    tri=1612010     min=0.013241  med=0.013804  p90=0.016415
 
 === K_500 ===
-  static      tri=20708500    min=0.0134    
-  dyn1        tri=20708500    min=0.0044    
-  dyn64       tri=20708500    min=0.0098    
-  dyn256      tri=20708500    min=0.0269    
+  static    tri=20708500    min=0.012655  med=0.012682  p90=0.012707
+  dyn1      tri=20708500    min=0.002802  med=0.002805  p90=0.004660
+  dyn64     tri=20708500    min=0.006100  med=0.006134  p90=0.006153
+  dyn256    tri=20708500    min=0.018545  med=0.020760  p90=0.025199
 
-Done → results/exp2_scheduling.tsv
-graph                         ptr(s)      bin(s)     ratio
-──────────────────────  ──────────  ──────────  ────────
-ca-AstroPh                    0.0125      0.0240      1.92
-ca-CondMat                    0.0022      0.0031      1.41
-ca-HepTh                      0.0005      0.0006      1.20
-facebook_combined             0.0081      0.0182      2.25
-K_500                         0.0098      0.0892      9.10
+Done -> results/exp2_scheduling.tsv
+graph                   ptr_med(s)  bin_med(s)     ratio
+----------------------  ----------  ----------  --------
+ca-AstroPh                0.010184    0.025185     2.473
+ca-CondMat                0.001924    0.003238     1.683
+ca-HepTh                  0.000703    0.001080     1.536
+com-dblp.ungraph          0.011252    0.020002     1.778
+facebook_combined         0.006392    0.019551     3.059
+K_500                     0.006118    0.109805    17.948
 
-Done → results/exp3_intersection.tsv
-graph                       close(s)   spread(s)     ratio   triangles
-────────────────────────  ──────────  ──────────  ────────  ──────────
-ca-AstroPh                    0.0126      0.0124      0.98     1351441
-ca-CondMat                    0.0022      0.0022      1.00      173361
-ca-HepTh                      0.0005      0.0005      1.00       28339
-facebook_combined             0.0082      0.0080      0.98     1612010
-K_500                         0.0098      0.0098      1.00    20708500
+Done -> results/exp3_intersection.tsv
+graph                    close_med  spread_med     ratio   triangles
+----------------------  ----------  ----------  --------  ----------
+ca-AstroPh                0.010189    0.010190     1.000     1351441
+ca-CondMat                0.001731    0.001767     1.021      173361
+ca-HepTh                  0.000705    0.000702     0.996       28339
+com-dblp.ungraph          0.011244    0.011264     1.002     2224385
+facebook_combined         0.006393    0.006397     1.001     1612010
+K_500                     0.006125    0.006125     1.000    20708500
 
-Done → results/exp4_affinity.tsv
-Done → results/graph_metadata.tsv
-graph	V	E	max_deg	avg_deg	density_pct	triangles
-K_500	500	124750	499	499.00	100.0000	20708500
-ca-AstroPh	18771	198050	504	21.10	0.1124	1351441
-ca-CondMat	23133	93439	279	8.08	0.0349	173361
-ca-HepTh	9875	25973	65	5.26	0.0533	28339
-facebook_combined	4039	88234	1045	43.69	1.0820	1612010
+Done -> results/exp4_affinity.tsv
+[WARN] 'perf' not found; skipping hardware counter collection.
+Done -> results/graph_metadata.tsv
+graph	V	E	max_deg	avg_deg	density_pct	triangles	wedges	transitivity	nnz_L	max_deg_L	avg_deg_L	est_streamed_bytes
+K_500	500	124750	499	499.00	100.0000	20708500	62125500	1.0000	124750	499	249.50	249001000
+ca-AstroPh	18771	198050	504	21.10	0.1124	1351441	12749380	0.3180	198050	504	10.55	72001552
+ca-CondMat	23133	93439	279	8.08	0.0349	173361	1967650	0.2643	93439	279	4.04	12049388
+ca-HepTh	9875	25973	65	5.26	0.0533	28339	299356	0.2840	25973	65	2.63	1775036
+com-dblp.ungraph	317080	1049866	343	6.62	0.0021	2224385	21780889	0.3064	1049866	343	3.31	133461620
+facebook_combined	4039	88234	1045	43.69	1.0820	1612010	9314849	0.5192	88234	1045	21.85	49216348
 
   wrote results/figures/fig1_runtime_scaling.png
   wrote results/figures/fig2_speedup.png
   wrote results/figures/fig3_scheduling.png
   wrote results/figures/fig4_intersection.png
+  wrote results/figures/fig5_affinity.png
+  wrote results/figures/fig6_preprocessing.png
+  wrote results/summary_metrics.tsv
+
+All figures written to results/figures.pdf and results/figures/
 Job completed successfully.
