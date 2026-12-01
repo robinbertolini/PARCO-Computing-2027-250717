@@ -1,0 +1,73 @@
+=== HOSTNAME & DATE ===
+hpc3-c11-n24.unitn.it
+2026-12-01T10:09:42+01:00
+
+=== CPU & NUMA TOPOLOGY ===
+CPU(s):                                  96
+On-line CPU(s) list:                     0-95
+Model name:                              Intel(R) Xeon(R) Gold 6252N CPU @ 2.30GHz
+Thread(s) per core:                      1
+Core(s) per socket:                      24
+Socket(s):                               4
+NUMA node(s):                            4
+NUMA node0 CPU(s):                       0-23
+NUMA node1 CPU(s):                       24-47
+NUMA node2 CPU(s):                       48-71
+NUMA node3 CPU(s):                       72-95
+available: 4 nodes (0-3)
+node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+node 0 size: 192555 MB
+node 0 free: 25024 MB
+node 1 cpus: 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47
+node 1 size: 193529 MB
+node 1 free: 4239 MB
+node 2 cpus: 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71
+node 2 size: 193529 MB
+node 2 free: 27581 MB
+node 3 cpus: 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95
+node 3 size: 193525 MB
+node 3 free: 25739 MB
+node distances:
+node     0    1    2    3 
+   0:   10   21   21   21 
+   1:   21   10   21   21 
+   2:   21   21   10   21 
+   3:   21   21   21   10 
+Cpus_allowed_list:	32-63
+Mems_allowed_list:	0-3
+node0: 0-23
+node1: 24-47
+node2: 48-71
+node3: 72-95
+
+=== COMPILER & FLAGS ===
+gcc (GCC) 13.3.0
+CFLAGS=-O3 -std=c11 -Wall -Wextra -march=native -fopenmp -lm
+
+=== OMP ENV ===
+OMP_NUM_THREADS=32
+
+=== CPU FREQUENCY / TURBO (B8) ===
+analyzing CPU 54:
+  no or unknown cpufreq driver is active on this CPU
+  CPUs which run at the same hardware frequency: Not Available
+  CPUs which need to have their frequency coordinated by software: Not Available
+  maximum transition latency:  Cannot determine or is not supported.
+Not Available
+  available cpufreq governors: Not Available
+  Unable to determine current policy
+  current CPU frequency:  Unable to call to kernel
+  boost state support:
+    Supported: yes
+    Active: yes
+cpu MHz		: 2599.992
+cpu MHz		: 2600.002
+cpu MHz		: 2599.993
+cpu MHz		: 2600.009
+cpu MHz		: 2600.004
+cpu MHz		: 2600.000
+cpu MHz		: 2599.993
+cpu MHz		: 2599.998
+
+=== GIT REVISION ===
+not a git repo

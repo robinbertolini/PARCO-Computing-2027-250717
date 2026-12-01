@@ -1,0 +1,328 @@
+\documentclass[conference,10pt]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+
+\graphicspath{{../results/figures/}{results/figures/}{figures/}}
+
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\newcommand{\Nminus}{N^{-}}
+\newcommand{\rank}{\operatorname{rank}}
+
+\begin{document}
+
+\title{Exact Parallel Triangle Counting on Multicore CPUs Using Degree-Ordered CSR and OpenMP}
+
+\author{\IEEEauthorblockN{Robin Bertolini (Student ID: 250717)}
+\IEEEauthorblockA{Department of Information Engineering and Computer Science (DISI)\\
+University of Trento, Trento, Italy\\
+Email: robin.bertolini@studenti.unitn.it}}
+
+\maketitle
+
+\begin{abstract}
+Counting all triangles in an undirected graph is a fundamental network-analysis kernel whose parallelization on shared-memory multicore CPUs is hindered by skewed degree distributions (thread load imbalance) and irregular memory accesses (cache/bandwidth saturation). We implement and evaluate an exact parallel triangle counter using Open Multi-Processing (OpenMP) on a Compressed Sparse Row (CSR) representation ordered by non-decreasing vertex degree. Orienting edges from higher- to lower-degree vertices counts every triangle exactly once without locks, while thread-private OpenMP reductions eliminate inner-loop synchronization. Evaluated across 50 runs on Intel Xeon Gold 6252N multi-NUMA cluster nodes over five SNAP graphs (up to 1.05M edges) and synthetic \texttt{K\_500}, dynamic scheduling ($C{=}64$) at $p{=}8$ achieves $6.76{\times}$ speedup on \texttt{com-dblp} over 1-thread OpenMP ($84.5\%$ efficiency) and $7.11{\times}$ over pure sequential code. Two-pointer intersection beats binary search by $1.60{\times}$--$18.00{\times}$; Cachegrind profiling proves that the $18{\times}$ \texttt{K\_500} gap is driven by $39.7{\times}$ more branch mispredictions rather than DRAM misses.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Triangle counting, OpenMP, Compressed Sparse Row, degree ordering, Roofline model, NUMA affinity.
+\end{IEEEkeywords}
+
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ==============================================================================
+Let $G = (V, E)$ be a simple, unweighted, undirected graph ($n = |V|$ vertices, $m = |E|$ edges) with symmetric adjacency matrix $A \in \{0,1\}^{n \times n}$. Exact triangle counting computes the number of distinct triangles $T(G) = \operatorname{tr}(A^3)/6$, quantifying cohesion via transitivity $\tau(G) = 3T(G)/W(G)$ ($W(G) = \sum_{v \in V}\binom{d(v)}{2}$ wedges)~\cite{azad2015,schank2005,cohen2009}. Scaling on multicore CPUs must overcome 6-fold overcounting, hub load imbalance, and irregular memory accesses. Table~\ref{tab:symbols} summarizes all notation.
+
+Our objectives are to: (i)~build a race-free OpenMP implementation validated against a pure sequential baseline; (ii)~quantify strong scaling, COST~\cite{mcsherry2015}, and narrow 50-run 95\% confidence intervals; and (iii)~evaluate scheduling, intersection kernels, single- vs.\ multi-NUMA affinity, and Roofline bounds. Contributions: (1)~order-preserving compaction + Cohen degree ordering into strictly lower-triangular CSR $L$ with lock-free reductions; (2)~controlled ablations over scheduling (\texttt{static}, \texttt{dynamic} $C\in\{1,64,256\}$), intersection kernels, and multi-NUMA affinity using 50-run medians and 95\% CIs~\cite{hoefler2015}; and (3)~quantitative Roofline (with measured STREAM Triad and FMA peak), Cachegrind, and compiler-isolation diagnostics.
+
+\begin{table}[t]
+\centering
+\caption{Summary of Notation ($1\,\text{GB}=10^9\,\text{B}$, $1\,\text{MB}=10^6\,\text{B}$)}
+\label{tab:symbols}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Symbol} & \textbf{Definition} \\
+\midrule
+$G=(V,E)$, $n, m$ & Simple undirected graph; active vertices $n$, edges $m$ \\
+$d(v), d_{\max}, \tau$ & Vertex degree, maximum degree, transitivity $3T(G)/W(G)$ \\
+$\rank(v), L, \Nminus(i)$ & Non-decreasing degree rank; lower CSR $L$; neighbors $k < i$ \\
+$p, C$ & OpenMP thread count ($p \in \{1,2,4,8\}$); dynamic chunk size \\
+$S_{\text{rel}}(p)$ & Speedup vs.\ 1-thread OpenMP: $T_{\text{omp}}(1)/T_{\text{omp}}(p)$ \\
+$S_{\text{abs}}(p)$ & Speedup vs.\ pure serial: $T_{\text{serial}}/T_{\text{omp}}(p)$ \\
+$E(p), \mathrm{BW}_{\text{eff}}$ & Efficiency $S(p)/p$; streamed bandwidth $B_{\text{stream}}/(10^9 T_{\text{med}})$ [GB/s] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ==============================================================================
+\section{Related Work}
+\label{sec:related}
+% ==============================================================================
+Exact triangle counting follows two paradigms. \emph{Linear-algebraic methods} factorize $A = L + U$ and evaluate $A \odot (L \cdot U)$~\cite{cohen2009}, masked SpGEMM~\cite{azad2015}, or masked inner products~\cite{low2017}, incurring intermediate traffic on open wedges. \emph{Combinatorial intersection methods}~\cite{chiba1985,schank2005,beamer2015,green2018} orient edges by degree and intersect sorted lists in $O(1)$ scratch space. We adopt degree-ordered lower-triangular CSR~\cite{cohen2009,azad2015} with direct row intersections~\cite{schank2005,beamer2015}.
+
+% ==============================================================================
+\section{Methodology}
+\label{sec:method}
+% ==============================================================================
+\subsection{Vertex Compaction, Degree Ordering, and Unique Counting}
+In \texttt{tc\_common.h}, raw edge lists are sanitized (comments and self-loops removed), symmetrized, sorted, and deduplicated. Because real datasets use sparse IDs (up to $133{,}279$ for $n{=}18{,}771$ in \texttt{ca-AstroPh}), an $O(m \log n)$ order-preserving compaction maps active vertices onto $[0, n-1]$, eliminating up to 86\% empty rows. Counting sort assigns a unique rank $\rank(v)\in[0,n)$ in non-decreasing degree order (tie-broken by compacted ID) in $O(n+d_{\max})$~\cite{cohen2009}. Every edge $\{u,v\}$ is stored once in lower-triangular CSR $L$ ($rv$ in row $ru$ iff $ru > rv$, rows sorted ascending), so $\mathrm{nnz}(L)=m$ and row $i$ holds $\Nminus(i)=\{k<i:\{i,k\}\in E\}$.
+
+\emph{Proof of Unique Counting:} Any triangle $\{a,b,c\}$ has a unique strict order $\rank(a)<\rank(b)<\rank(c)$. Only row $i=\rank(c)$ holds both $\rank(b)$ and $\rank(a)$, and row $k=\rank(b)$ holds $\rank(a)$. Thus each triangle is counted \emph{once}, when $i$ visits $k$ and finds $\rank(a)\in\Nminus(i)\cap\Nminus(k)$ (Fig.~\ref{fig:pipeline}).
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+    node distance=0.3cm and 0.38cm,
+    box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3pt, fill=blue!5},
+    arr/.style={-{Stealth[length=2mm]}, thick}
+]
+\node[box] (io) {Edge List\\[-1pt]Sanitize+Compact};
+\node[box, right=of io] (deg) {Cohen Degree\\[-1pt]Rank $\rank(v)$};
+\node[box, right=of deg] (csr) {Sorted Lower\\[-1pt]CSR $L$ ($ru>rv$)};
+\node[box, right=of csr, fill=green!7] (omp) {OpenMP\\[-1pt]$|\Nminus(i)\cap\Nminus(k)|$};
+\draw[arr] (io) -- (deg); \draw[arr] (deg) -- (csr); \draw[arr] (csr) -- (omp);
+\end{tikzpicture}%
+}
+\caption{Preprocessing pipeline and degree orientation ensuring unique triangle counting.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Algorithm, Intersection Kernels, and PCAM Design}
+Algorithm~\ref{alg:tc} gives the parallel driver and both exact kernels: \textsc{TwoPointer} (unit-stride $O(l_a+l_b)$ scan) and \textsc{BinarySearch} (swaps so $l_a \le l_b$, $O(l_a \log l_b)$). Under Foster's PCAM model: (i)~\emph{Partitioning} maps one outer row $i$ and its intersections to one task (work $\sum_{k\in\Nminus(i)}(|\Nminus(i)|+|\Nminus(k)|)$); (ii)~\emph{Communication} is lock-free ($L$ is read-only; thread-private OpenMP \texttt{reduction(+:T)}); (iii)~\emph{Mapping} compares \texttt{static} vs.\ \texttt{dynamic} ($C\in\{1,64,256\}$) with \texttt{OMP\_PLACES=cores} and \texttt{OMP\_PROC\_BIND=close|spread}.
+
+\begin{algorithm}[t]
+\caption{Parallel Degree-Ordered Triangle Counting \& Kernels}
+\label{alg:tc}
+\scriptsize
+\begin{algorithmic}[1]
+\Require Sorted lower CSR $L=(n,\texttt{row\_ptr},\texttt{col\_ind})$, threads $p$, chunk $C$
+\State $T \gets 0$
+\For{$i = 0$ \textbf{to} $n-1$ \textbf{in parallel}} \Comment{\texttt{omp for schedule(dynamic, C) reduction(+:T)}}
+    \State $i_s \gets \texttt{row\_ptr}[i]$,\; $l_i \gets \texttt{row\_ptr}[i+1]-i_s$
+    \For{$idx = i_s$ \textbf{to} $i_s+l_i-1$}
+        \State $k \gets \texttt{col\_ind}[idx]$;\; $k_s \gets \texttt{row\_ptr}[k]$,\; $l_k \gets \texttt{row\_ptr}[k+1]-k_s$
+        \If{$l_k>0$} $T \gets T + \textsc{Intersect}(\texttt{col\_ind}[i_s..],l_i,\texttt{col\_ind}[k_s..],l_k)$ \EndIf
+    \EndFor
+\EndFor
+\State \Return $T$
+\Function{IntersectTwoPointer}{$A,l_a,B,l_b$} \Comment{$O(l_a+l_b)$ sequential}
+    \State $c\gets 0, x\gets 0, y\gets 0$; \textbf{while} $x<l_a \land y<l_b$: advance smaller or $c\mathrel{+}{=}1$
+    \State \Return $c$
+\EndFunction
+\Function{IntersectBinary}{$A,l_a,B,l_b$} \Comment{$O(\min(l_a,l_b)\log\max(l_a,l_b))$}
+    \State \textbf{if} $l_a>l_b$ \textbf{swap} $(A,l_a)\leftrightarrow(B,l_b)$; $c\gets\sum_{x=0}^{l_a-1}\textsc{BinaryFind}(B,l_b,A[x])$
+    \State \Return $c$
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Complexity, Quantitative Roofline, Statistics, and Hypotheses}
+\label{sec:roofline}
+Following Chiba and Nishizeki~\cite{chiba1985} and Schank and Wagner~\cite{schank2005}, the total number of intersections is bounded by $O(m^{3/2})$. The per-row out-degree is bounded by the graph's maximum degree, which can be $O(m)$ in the worst case (e.g., a star), while aggregate work remains $O(m^{3/2})$ and space is $O(n+m)$.
+
+\textbf{Quantitative Roofline Model.} Table~\ref{tab:roofline} and Fig.~\ref{fig:roofline} place our kernel on the Intel Xeon Gold 6252N Roofline~\cite{williams2009} (24 cores/socket at 2.30~GHz, DDR4-2933 6-channel). On 8 cores, our AVX-512 FMA microbenchmark measures $370.85$~GFLOP/s (vs.\ $1766.4$~GFLOP/s 24-core theoretical peak), and STREAM Triad measures $76.85$~GB/s (\texttt{close}, single socket) and $114.59$~GB/s (\texttt{spread}, two sockets) vs.\ $140.8$~GB/s theoretical socket peak. The triangle kernel executes zero FLOPs, streaming 4-byte \texttt{int32} CSR indices at $\mathrm{AI} \le 0.25$--$0.50$ integer ops/byte against a machine balance of ${\approx}12.5$~ops/byte. Thus, \emph{the kernel is memory-bound by a factor of ${\approx}25$--$50{\times}$ on this machine}. Measured $\mathrm{BW}_{\text{eff}}$ at $p{=}8$ reaches $11.80$~GB/s on \texttt{com-dblp} (8.4\% theoretical; 15.4\% of single-socket STREAM), $5.60$~GB/s on \texttt{ca-HepTh} (4.0\% theoretical), and $40.59$~GB/s on \texttt{K\_500} (28.8\% theoretical; 52.8\% STREAM, L2/L3-resident).
+
+\begin{table}[t]
+\centering
+\caption{Roofline Model — Intel Xeon Gold 6252N ($p{=}8$ Measured vs.\ Socket Peak)}
+\label{tab:roofline}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Parameter} & \textbf{Value} & \textbf{Derivation / Notes} \\
+\midrule
+Peak FLOP/s (AVX-512 / AVX2, 24c) & 1766.4 / 883.2 GFLOP/s & $24\times 2.30\text{ GHz}\times 32\text{ (or }16\text{)}$ \\
+Measured FMA Peak ($p{=}8$) & 370.85 GFLOP/s & SIMD AVX-512 microbenchmark \\
+Peak memory BW (DDR4-2933, 6 ch.) & 140.8 GB/s & $2933{\times}10^6 \times 8\text{ B} \times 6$ \\
+Measured STREAM Triad ($p{=}8$) & 76.85 / 114.59 GB/s & \texttt{close} (1 node) / \texttt{spread} (2 nodes) \\
+Machine balance (AVX-512 / AVX2) & ${\approx}12.5$ / $6.3$ flop/B & Peak FLOP/s $\div$ Peak BW \\
+Kernel AI / Memory-bound factor & ${\le}0.25$--$0.50$ ops/B & ${\approx}25$--$50{\times}$ below balance \\
+$\mathrm{BW}_{\text{eff}}$: \texttt{com-dblp} / \texttt{K\_500} / \texttt{HepTh} & 11.80 / 40.59 / 5.60 GB/s & 15.4\% / 52.8\% / 7.3\% STREAM \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.86]
+\draw[->] (0,0) -- (6.3,0) node[right,font=\scriptsize]{AI (ops/B, log)};
+\draw[->] (0,0) -- (0,3.2) node[above,font=\scriptsize]{GOps/s (log)};
+\foreach \lbl/\xp in {0.01/0, 0.1/1.5, 1/3.0, 10/4.5, 100/6.0}
+  \draw (\xp,0) -- (\xp,-0.07) node[below,font=\tiny]{\lbl};
+\foreach \lbl/\yp in {0.1/0, 1/0.65, 10/1.30, 100/1.95, 1k/2.60}
+  \draw (0,\yp) -- (-0.07,\yp) node[left,font=\tiny]{\lbl};
+\fill[orange!18] (2.097,0) rectangle (2.548,2.85);
+\node[font=\tiny,orange!75!black] at (2.32,2.97) {AI $\in [0.25,0.50]$};
+% AVX-512 Roof: 1766.4
+\draw[thick,black] (0,0.746) -- (4.648,2.761) -- (6.0,2.761);
+\node[font=\tiny,above] at (5.3,2.761) {AVX-512: 1766.4};
+% Measured STREAM Triad close (76.85 GB/s -> y=0.575 at AI=0.01, hits 370.85 at AI=4.83 -> x=4.026, y=2.320)
+\draw[dash dot,blue!75!black,thick] (0,0.575) -- (4.026,2.320) -- (6.0,2.320);
+\node[font=\tiny,blue!75!black,above] at (5.2,2.32) {8c Meas: 370.9};
+\node[font=\tiny,blue!75!black,rotate=23] at (1.55,1.08) {STREAM: 76.9 GB/s};
+\draw[dashed,gray!80!black,thick] (4.196,2.565) -- (6.0,2.565);
+\node[font=\tiny,below,gray!70!black] at (5.35,2.565) {AVX2: 883.2};
+\draw[dotted,black] (4.648,0) -- (4.648,2.761);
+\node[font=\tiny,right] at (4.66,1.15) {Bal.\ 12.5};
+\node[font=\tiny,rotate=23] at (1.15,1.49) {Theor.\ BW: 140.8 GB/s};
+% Points at AI=0.35 (x=2.316): K_500 (14.21->y=1.40), com-dblp (4.13->y=1.05), ca-HepTh (1.96->y=0.84)
+\fill[blue] (2.316,1.40) circle (2pt) node[right,font=\tiny]{\texttt{K\_500} (40.6 GB/s, L2/L3)};
+\fill[red!80!black] (2.316,1.05) circle (2pt) node[right,font=\tiny]{\texttt{com-dblp} (11.8 GB/s)};
+\fill[green!55!black] (2.316,0.84) circle (2pt) node[right,font=\tiny]{\texttt{ca-HepTh} (5.6 GB/s)};
+\end{tikzpicture}
+\caption{Roofline model on Xeon Gold 6252N ($p{=}8$, AI${=}0.35$ ops/B) with measured STREAM (76.9~GB/s) and 8-core FMA peak (370.9~GFLOP/s).}
+\label{fig:roofline}
+\end{figure}
+
+\textbf{Statistics \& Confidence Intervals.} We report the \emph{median} rather than the arithmetic mean because runtimes are right-skewed; $\mathrm{BW}_{\text{eff}}$ is derived from median time. Following~\cite{hoefler2015}, the 95\% CI of the median spans ranks $[\max(1,\lfloor n/2 - 0.98\sqrt{n}\rfloor),\; \min(n,\lceil n/2 + 1 + 0.98\sqrt{n}\rceil)]$. Increasing from our initial $n{=}10$ (indicative CI $[x_{(1)},x_{(10)}]$) to $n{=}50$ yields tight rank bounds $[x_{(18)}, x_{(33)}]$ (Table~\ref{tab:scaling}).
+
+\textbf{Hypotheses.} \textbf{H1:} Strong scaling achieves high efficiency on large graphs (\texttt{com-dblp}) while sub-ms graphs saturate early. \textbf{H2:} \texttt{dynamic} beats \texttt{static}; $C{=}1$ wins on small-$n$ skewed graphs while $C{=}64$ wins on large-$n$ sparse graphs. \textbf{H3:} Two-pointer beats binary search via hardware prefetching and branch predictability. \textbf{H4:} \texttt{close} equals \texttt{spread} on one NUMA node, and under multi-NUMA placement \texttt{spread} yields only marginal gains on irregular triangle counting despite higher aggregate STREAM bandwidth.
+
+% ==============================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+% ==============================================================================
+All 50-run experiments executed cleanly on node \texttt{hpc3-c11-n24} of UniTN \texttt{hpc3} (Rocky Linux 9.8): $4{\times}$ Intel Xeon Gold 6252N at 2.30~GHz (24 cores/socket, 96 cores, 4 NUMA nodes, 32~KiB L1d, 1~MiB L2, 35.75~MiB L3/socket; turbo boost active, $2.60$~GHz observed as \texttt{cpupower} frequency locking is unavailable to unprivileged jobs). Our multi-NUMA PBS allocation (\texttt{select=1:ncpus=32:mem=32gb}) provided \texttt{Cpus\_allowed\_list: 32-63}, spanning \emph{NUMA node~1} (\texttt{32-47}) and \emph{NUMA node~2} (\texttt{48-63}). Binaries used GCC 13.3.0 (\texttt{-O3 -std=c11 -Wall -Wextra -march=native -lm}, plus \texttt{-fopenmp}; \texttt{-march=x86-64} for Valgrind Cachegrind to avoid AVX-512 EVEX instructions). Six graphs were benchmarked (Table~\ref{tab:datasets}): five SNAP networks~\cite{snap} plus \texttt{K\_500}. Exact counts passed 168/168 tiny-graph tests across all 6 binaries and $p\in\{1,2,4,8\}$ and matched across all benchmark graphs. Each configuration ran 1 warm-up + $n{=}50$ timed runs of the counting kernel only (\texttt{omp\_get\_wtime()} / \texttt{CLOCK\_MONOTONIC}).
+
+\begin{table}[t]
+\centering
+\caption{Benchmark Graphs: Active $n$, Edges $m$, $d_{\max}$, $d_{\text{avg}}$, $\tau$, $T(G)$, Streamed Volume ($1\,\text{MB}=10^6\,\text{B}$)}
+\label{tab:datasets}
+\scriptsize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Graph} & $n$ & $m$ & $d_{\max}$ & $d_{\text{avg}}$ & $\tau$ & $T(G)$ & $B_{\text{stream}}$ (MB) \\
+\midrule
+\texttt{ca-HepTh}        &   9,875 &    25,973 &    65 &   5.26 & 0.284 &     28,339 &   1.78 \\
+\texttt{ca-CondMat}      &  23,133 &    93,439 &   279 &   8.08 & 0.264 &    173,361 &  12.05 \\
+\texttt{ca-AstroPh}      &  18,771 &   198,050 &   504 &  21.10 & 0.318 &  1,351,441 &  72.00 \\
+\texttt{facebook\_comb.} &   4,039 &    88,234 & 1,045 &  43.69 & 0.519 &  1,612,010 &  49.22 \\
+\texttt{com-dblp.ungr.}  & 317,080 & 1,049,866 &   343 &   6.62 & 0.306 &  2,224,385 & 133.46 \\
+\texttt{K\_500}          &     500 &   124,750 &   499 & 499.00 & 1.000 & 20,708,500 & 249.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.49\textwidth]{fig2_speedup.png}\hfill
+\includegraphics[width=0.49\textwidth]{fig3_scheduling.png}
+\caption{Left: Strong-scaling speedup ($p \in \{1,2,4,8\}$, 50-run median and min--P90 vs.\ $T_{\text{omp}}(1)$, dashed vs.\ \texttt{tc\_serial}). Right: Scheduling comparison at $p{=}8$ (\texttt{static} vs.\ \texttt{dynamic} $C\in\{1,64,256\}$, dashed \texttt{tc\_serial}).}
+\label{fig:scaling_sched}
+\end{figure*}
+
+% ==============================================================================
+\section{Results}
+\label{sec:results}
+% ==============================================================================
+\subsection{Strong Scaling, 95\% CIs, Bandwidth, and Preprocessing}
+Table~\ref{tab:scaling} and Fig.~\ref{fig:scaling_sched} (left) summarize 50-run baseline and strong-scaling results (\texttt{tc\_omp\_dynamic}, $C{=}64$, \texttt{close}). On \texttt{com-dblp}, median runtime drops from $76.52\text{ ms}$ ($p{=}1$) to $11.32\text{ ms}$ ($p{=}8$, 95\% CI $[11.26, 11.33]$), achieving $S_{\text{rel}}(8){=}6.76{\times}$ ($E_{\text{rel}}{=}84.5\%$) and $S_{\text{abs}}(8){=}7.11{\times}$ vs.\ \texttt{tc\_serial} ($80.44\text{ ms}$), confirming \textbf{H1}. Medium graphs reach $S_{\text{rel}}(8){=}3.58{\times}$--$4.49{\times}$. Even on \texttt{ca-HepTh} ($0.32\text{ ms}$ at $p{=}8$), 50-run medians scale monotonically ($1.27\to 0.69\to 0.43\to 0.32\text{ ms}$, $S_{\text{rel}}(8){=}4.00{\times}$).
+
+At $p{=}1$, \texttt{tc\_omp\_dynamic} beats \texttt{tc\_serial} ($\mathrm{COST}{=}1$ everywhere; isolated in Section~\ref{sec:discussion}). $\mathrm{BW}_{\text{eff}}$ at $p{=}8$ reaches $40.59\text{ GB/s}$ on \texttt{K\_500} ($L{=}0.50\text{ MB}$, L2/L3-resident) vs.\ $11.80\text{ GB/s}$ on \texttt{com-dblp} ($L{=}4.20\text{ MB}$). Degree ranking + CSR construction ($T_{\text{r+b}}$) takes $51.59\text{ ms}$ on \texttt{com-dblp} (less than one serial pass), while ASCII parsing ($T_{\text{load}}{=}609.04\text{ ms}$) dominates preprocessing.
+
+\begin{table}[t]
+\centering
+\caption{Preprocessing (ms), Serial vs.\ OpenMP ($C{=}64$, \texttt{close}) 50-Run Medians (ms) with 95\% CI $[x_{(18)}, x_{(33)}]$, and Speedups at $p{=}8$}
+\label{tab:scaling}
+\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Graph} & $T_{\text{load}}$ & $T_{\text{r+b}}$ & $T_{\text{serial}}$ & $T_{\text{omp}}(1)$ & $T_{\text{omp}}(8)$ [CI$_{\text{lo}}$, CI$_{\text{hi}}$] & $S_{\text{rel}}/S_{\text{abs}}$ \\
+\midrule
+\texttt{ca-HepTh}    &  53.30 &  1.24 &  1.31 &  1.27 &  0.32 [0.32, 0.32] & 4.00 / 4.14 \\
+\texttt{ca-CondMat}  & 108.02 &  4.88 &  7.85 &  7.45 &  1.66 [1.66, 1.66] & 4.49 / 4.73 \\
+\texttt{ca-AstroPh}  & 225.90 & 12.15 & 47.23 & 43.25 & 10.24 [10.22, 10.26] & 4.22 / 4.61 \\
+\texttt{facebook\_c.}& 121.23 &  5.66 & 27.48 & 24.48 &  6.41 [6.41, 6.46] & 3.82 / 4.29 \\
+\texttt{com-dblp}    & 609.04 & 51.59 & 80.44 & 76.52 & 11.32 [11.26, 11.33] & 6.76 / 7.11 \\
+\texttt{K\_500}      &  46.09 &  3.20 & 35.49 & 21.94 &  6.13 [6.12, 6.15] & 3.58 / 5.79 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scheduling, Intersection Kernel (Cachegrind), and Multi-NUMA}
+\textbf{Scheduling (H2).} Fig.~\ref{fig:scaling_sched} (right) shows \texttt{static} is slower than $p{=}1$ on \texttt{ca-AstroPh} ($48.18$ vs.\ $43.25\text{ ms}$), \texttt{ca-CondMat} ($7.89$ vs.\ $7.45\text{ ms}$), and \texttt{com-dblp} ($81.01$ vs.\ $76.52\text{ ms}$) due to heavy rows concentrated on thread 7. Across chunks, \texttt{dyn1} dominates compact skewed/dense graphs (\texttt{K\_500}: $2.83\text{ ms}$, $7.75{\times}$; \texttt{facebook}: $3.66\text{ ms}$, $6.69{\times}$; \texttt{ca-AstroPh}: $6.26\text{ ms}$, $6.91{\times}$), while \texttt{dyn256} starves threads on \texttt{K\_500} ($18.96\text{ ms}$). On \texttt{com-dblp} ($n{=}317{,}080$), \texttt{dyn64} ($11.29\text{ ms}$) beats \texttt{dyn1} ($22.52\text{ ms}$) by $1.99{\times}$.
+
+\textbf{Intersection Kernel \& Cachegrind (H3).} Fig.~\ref{fig:kernel} shows binary search is slower than two-pointer on all six graphs ($1.60{\times}$ \texttt{ca-HepTh}, $1.96{\times}$ \texttt{ca-CondMat}, $1.79{\times}$ \texttt{com-dblp}, $2.46{\times}$ \texttt{ca-AstroPh}, $3.11{\times}$ \texttt{facebook}, $18.00{\times}$ \texttt{K\_500}). Since \texttt{perf} was unavailable, Valgrind Cachegrind (\texttt{-march=x86-64}, $p{=}8$) reveals the exact microarchitectural cause on \texttt{K\_500}: last-level cache misses are identical ($75{,}608$ vs.\ $75{,}615$, $0.0\%$), whereas binary search executes $3.45{\times}$ more instructions ($4.07\text{B}$ vs.\ $1.18\text{B}$) and suffers **$39.7{\times}$ more branch mispredictions** ($109.04\text{M}$ at $11.7\%$ vs.\ $2.75\text{M}$ at $1.2\%$). On \texttt{com-dblp}, branch mispredictions rise from $6.2\%$ ($54.8\text{M}$) to $7.4\%$ ($72.1\text{M}$).
+
+\textbf{Multi-NUMA Affinity \& \texttt{numactl} (H4).} Under our 2-NUMA allocation (\texttt{32-63}, nodes 1+2), STREAM Triad improves by $+49.1\%$ with \texttt{spread} ($76.85 \to 114.59\text{ GB/s}$). On triangle counting, however, \texttt{spread} reduces runtimes by only $1.3\%$--$3.7\%$ on \texttt{com-dblp} ($11.29\to 11.15\text{ ms}$), \texttt{ca-AstroPh} ($10.22\to 9.93\text{ ms}$), \texttt{facebook} ($6.42\to 6.22\text{ ms}$), and \texttt{K\_500} ($6.21\to 5.98\text{ ms}$), and shows parity on \texttt{ca-CondMat} ($1.66\to 1.67\text{ ms}$) and \texttt{ca-HepTh} ($0.320\to 0.321\text{ ms}$). On \texttt{com-dblp}, \texttt{numactl --interleave=all spread} ($11.19\text{ ms}$) marginally beats \texttt{--membind=0 close} ($11.31\text{ ms}$) by $1.1\%$, confirming \textbf{H4}: irregular CSR lookups gain little from cross-socket bandwidth aggregation.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.96\columnwidth]{fig4_intersection.png}
+\caption{Two-pointer vs.\ binary-search intersection at $p{=}8$ (\texttt{dynamic, chunk=64}), 50-run median and min--P90, and relative slowdown $t_{\text{bin}}/t_{\text{ptr}}$.}
+\label{fig:kernel}
+\end{figure}
+
+% ==============================================================================
+\section{Discussion}
+\label{sec:discussion}
+% ==============================================================================
+\textbf{Why these results.} Irregular CSR lookups limit \texttt{com-dblp} to $15.4\%$ of single-socket STREAM ($11.80\text{ GB/s}$), whereas cache-resident \texttt{K\_500} reaches $52.8\%$. Thus, doubling aggregate DRAM bandwidth across 2 NUMA sockets ($+49.1\%$ STREAM) translates to only $1.3$--$3.7\%$ runtime reduction on triangle counting. Cachegrind settles the $18.00{\times}$ \texttt{K\_500} binary-search slowdown: beyond the ${\approx}3$--$4.5{\times}$ comparison ratio, unpredictable mid-point branches trigger $39.7{\times}$ more mispredictions.
+
+\textbf{Serial vs.\ OpenMP $p{=}1$ anomaly (Isolated).} On 50 runs, compiling \texttt{tc\_serial} with \texttt{-fopenmp} but no pragmas (\texttt{tc\_serial\_ompflag}) matches \texttt{tc\_serial} identically ($35.488$ vs.\ $35.489\text{ ms}$ on \texttt{K\_500}; $80.34$ vs.\ $80.37\text{ ms}$ on \texttt{com-dblp}). Conversely, \texttt{tc\_omp\_dynamic} at $p{=}1$ with \texttt{OMP\_PROC\_BIND=false} is even faster ($20.12\text{ ms}$ on \texttt{K\_500}, $70.45\text{ ms}$ on \texttt{com-dblp}) than \texttt{close} ($21.94$, $76.43\text{ ms}$). This proves the speedup originates from OpenMP parallel-region loop outlining (register-caching CSR pointers inside the outlined body), while \texttt{close} incurs slight single-core binding overhead.
+
+\textbf{Limitations \& Future Work.} (1)~\texttt{perf} is disabled on compute nodes, so Cachegrind simulated caches under \texttt{-march=x86-64}. (2)~Turbo boost ($2.60\text{ GHz}$) cannot be locked via \texttt{cpupower} by unprivileged jobs. (3)~Future work: adaptive per-row chunking and SIMD-vectorized intersections~\cite{green2018}.
+
+% ==============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% ==============================================================================
+Degree-ordered lower-triangular CSR with OpenMP \texttt{reduction} reaches $6.76{\times}$ relative speedup ($7.11{\times}$ vs.\ serial) on 8 cores for \texttt{com-dblp} with tight 50-run 95\% CIs ($[11.26, 11.33]\text{ ms}$). Roofline modeling with measured STREAM ($76.85\text{ GB/s}$) confirms a $25$--$50{\times}$ memory-bound regime. Cachegrind proves binary search's $18{\times}$ \texttt{K\_500} slowdown stems from $39.7{\times}$ more branch mispredictions, controlled compilation isolates the $p{=}1$ speedup to loop outlining, and multi-NUMA tests show \texttt{spread} reduces irregular triangle-counting runtimes by only $1.3$--$3.7\%$ despite $+49.1\%$ STREAM bandwidth.
+
+\textbf{Data and Code Availability.} Source, scripts, 50-run samples (\texttt{raw\_samples.tsv}), \texttt{env\_info.txt}, and \texttt{figures.pdf} are at \url{https://github.com/robinbertolini/ParallelDeliverableTRIANGLE---Bertolini-Robin} (build/verify: \texttt{make clean \&\& make \&\& make verify}, datasets: \texttt{scripts/download\_graphs.sh}).
+
+\begin{thebibliography}{11}
+\bibitem{azad2015}
+A.~Azad, A.~Bulu\c{c}, and J.~R. Gilbert, ``Parallel triangle counting and enumeration using matrix algebra,'' in \emph{Proc. IEEE IPDPSW}, 2015, pp. 804--811.
+
+\bibitem{cohen2009}
+J.~Cohen, ``Graph twiddling in a MapReduce world,'' \emph{Comput. Sci. Eng.}, vol.~11, no.~4, pp. 29--41, 2009.
+
+\bibitem{chiba1985}
+N.~Chiba and T.~Nishizeki, ``Arboricity and subgraph listing algorithms,'' \emph{SIAM J. Comput.}, vol.~14, no.~1, pp. 210--223, 1985.
+
+\bibitem{schank2005}
+T.~Schank and D.~Wagner, ``Finding, counting and listing all triangles in large graphs, an experimental study,'' in \emph{Proc. WEA}, LNCS~3503, 2005, pp. 606--609.
+
+\bibitem{low2017}
+T.~M. Low, V.~N. Rao, M.~Lee, D.~Popovici, F.~Franchetti, and S.~McMillan, ``First look: Linear algebra-based triangle counting without matrix multiplication,'' in \emph{Proc. IEEE HPEC}, 2017, pp. 1--6.
+
+\bibitem{green2018}
+O.~Green \emph{et al.}, ``Logarithmic radix binning and vectorized triangle counting,'' in \emph{Proc. IEEE HPEC}, 2018, pp. 1--7.
+
+\bibitem{beamer2015}
+S.~Beamer, K.~Asanovi\'c, and D.~Patterson, ``The GAP benchmark suite,'' \emph{arXiv:1508.03619}, 2015.
+
+\bibitem{williams2009}
+S.~Williams, A.~Waterman, and D.~Patterson, ``Roofline: An insightful visual performance model for multicore architectures,'' \emph{Commun. ACM}, vol.~52, no.~4, pp. 65--76, 2009.
+
+\bibitem{mcsherry2015}
+F.~McSherry, M.~Isard, and D.~G. Murray, ``Scalability! But at what COST?'' in \emph{Proc. HotOS}, 2015.
+
+\bibitem{hoefler2015}
+T.~Hoefler and R.~Belli, ``Scientific benchmarking of parallel computing systems,'' in \emph{Proc. SC}, 2015.
+
+\bibitem{snap}
+J.~Leskovec and A.~Krevl, ``SNAP Datasets,'' \url{https://snap.stanford.edu/data/}, 2014.
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,246 @@
+=== Cachegrind two-pointer (graphs/K_500.txt, p=8, 1 run) ===
+==744380== Cachegrind, a high-precision tracing profiler
+==744380== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==744380== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==744380== Command: ./bin/tc_omp_dynamic_cg graphs/K_500.txt 8 --single
+==744380== 
+--744380-- warning: L3 cache found, using its data for the LL simulation.
+--744380-- warning: specified LL cache: line_size 64  assoc 11  total_size 37,486,592
+--744380-- warning: simulated LL cache: line_size 64  assoc 18  total_size 37,748,736
+==================================================
+  Triangle Counting  -  OpenMP dynamic (chunk=64)
+  Graph: graphs/K_500.txt   max_threads: 8   runs: 1
+==================================================
+[preprocess]  n=500       m=249500      nnz(L)=124750    
+[preprocess]  load=2.208518s  rank=0.007652s  build=0.116156s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         20708500      1.708093    1.708093    1.708093    1.708093    1.000x (eff 12.5%)
+[raw]  t=8  runs=1.708093
+==744380== 
+==744380== I refs:        1,180,091,972
+==744380== I1  misses:            3,833
+==744380== LLi misses:            2,391
+==744380== I1  miss rate:          0.00%
+==744380== LLi miss rate:          0.00%
+==744380== 
+==744380== D refs:          254,812,279  (194,261,924 rd   + 60,550,355 wr)
+==744380== D1  misses:        3,739,804  (  3,247,775 rd   +    492,029 wr)
+==744380== LLd misses:           73,217  (      2,180 rd   +     71,037 wr)
+==744380== D1  miss rate:           1.5% (        1.7%     +        0.8%  )
+==744380== LLd miss rate:           0.0% (        0.0%     +        0.1%  )
+==744380== 
+==744380== LL refs:           3,743,637  (  3,251,608 rd   +    492,029 wr)
+==744380== LL misses:            75,608  (      4,571 rd   +     71,037 wr)
+==744380== LL miss rate:            0.0% (        0.0%     +        0.1%  )
+==744380== 
+==744380== Branches:        224,689,436  (218,746,337 cond +  5,943,099 ind)
+==744380== Mispredicts:       2,749,349  (  2,748,408 cond +        941 ind)
+==744380== Mispred rate:            1.2% (        1.3%     +        0.0%   )
+=== Cachegrind binary-search (graphs/K_500.txt, p=8, 1 run) ===
+==744389== Cachegrind, a high-precision tracing profiler
+==744389== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==744389== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==744389== Command: ./bin/tc_omp_binary_cg graphs/K_500.txt 8 --single
+==744389== 
+--744389-- warning: L3 cache found, using its data for the LL simulation.
+--744389-- warning: specified LL cache: line_size 64  assoc 11  total_size 37,486,592
+--744389-- warning: simulated LL cache: line_size 64  assoc 18  total_size 37,748,736
+==========================================================
+  Triangle Counting  -  OpenMP + BINARY SEARCH (chunk=64)
+  Graph: graphs/K_500.txt   max_threads: 8   runs: 1
+==========================================================
+[preprocess]  n=500       m=249500      nnz(L)=124750    
+[preprocess]  load=2.212752s  rank=0.007655s  build=0.116131s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         20708500      8.246090    8.246090    8.246090    8.246090    1.000x (eff 12.5%)
+[raw]  t=8  runs=8.246090
+==744389== 
+==744389== I refs:        4,065,804,032
+==744389== I1  misses:            3,838
+==744389== LLi misses:            2,395
+==744389== I1  miss rate:          0.00%
+==744389== LLi miss rate:          0.00%
+==744389== 
+==744389== D refs:          568,648,435  (508,096,045 rd   + 60,552,390 wr)
+==744389== D1  misses:        3,739,077  (  3,247,043 rd   +    492,034 wr)
+==744389== LLd misses:           73,220  (      2,179 rd   +     71,041 wr)
+==744389== D1  miss rate:           0.7% (        0.6%     +        0.8%  )
+==744389== LLd miss rate:           0.0% (        0.0%     +        0.1%  )
+==744389== 
+==744389== LL refs:           3,742,915  (  3,250,881 rd   +    492,034 wr)
+==744389== LL misses:            75,615  (      4,574 rd   +     71,041 wr)
+==744389== LL miss rate:            0.0% (        0.0%     +        0.1%  )
+==744389== 
+==744389== Branches:        932,493,147  (926,550,043 cond +  5,943,104 ind)
+==744389== Mispredicts:     109,040,154  (109,039,213 cond +        941 ind)
+==744389== Mispred rate:           11.7% (       11.8%     +        0.0%   )
+=== Cachegrind two-pointer (graphs/ca-CondMat.txt, p=8, 1 run) ===
+==744433== Cachegrind, a high-precision tracing profiler
+==744433== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==744433== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==744433== Command: ./bin/tc_omp_dynamic_cg graphs/ca-CondMat.txt 8 --single
+==744433== 
+--744433-- warning: L3 cache found, using its data for the LL simulation.
+--744433-- warning: specified LL cache: line_size 64  assoc 11  total_size 37,486,592
+--744433-- warning: simulated LL cache: line_size 64  assoc 18  total_size 37,748,736
+==================================================
+  Triangle Counting  -  OpenMP dynamic (chunk=64)
+  Graph: graphs/ca-CondMat.txt   max_threads: 8   runs: 1
+==================================================
+[preprocess]  n=23133     m=186878      nnz(L)=93439     
+[preprocess]  load=3.563574s  rank=0.010478s  build=0.091618s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         173361        0.813337    0.813337    0.813337    0.813337    1.000x (eff 12.5%)
+[raw]  t=8  runs=0.813337
+==744433== 
+==744433== I refs:        736,716,557
+==744433== I1  misses:          3,848
+==744433== LLi misses:          2,392
+==744433== I1  miss rate:        0.00%
+==744433== LLi miss rate:        0.00%
+==744433== 
+==744433== D refs:        259,746,836  (168,299,546 rd   + 91,447,290 wr)
+==744433== D1  misses:      2,757,671  (  1,914,270 rd   +    843,401 wr)
+==744433== LLd misses:        107,938  (      2,178 rd   +    105,760 wr)
+==744433== D1  miss rate:         1.1% (        1.1%     +        0.9%  )
+==744433== LLd miss rate:         0.0% (        0.0%     +        0.1%  )
+==744433== 
+==744433== LL refs:         2,761,519  (  1,918,118 rd   +    843,401 wr)
+==744433== LL misses:         110,330  (      4,570 rd   +    105,760 wr)
+==744433== LL miss rate:          0.0% (        0.0%     +        0.1%  )
+==744433== 
+==744433== Branches:      154,028,818  (145,190,189 cond +  8,838,629 ind)
+==744433== Mispredicts:     7,144,352  (  7,143,411 cond +        941 ind)
+==744433== Mispred rate:          4.6% (        4.9%     +        0.0%   )
+=== Cachegrind binary-search (graphs/ca-CondMat.txt, p=8, 1 run) ===
+==744445== Cachegrind, a high-precision tracing profiler
+==744445== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==744445== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==744445== Command: ./bin/tc_omp_binary_cg graphs/ca-CondMat.txt 8 --single
+==744445== 
+--744445-- warning: L3 cache found, using its data for the LL simulation.
+--744445-- warning: specified LL cache: line_size 64  assoc 11  total_size 37,486,592
+--744445-- warning: simulated LL cache: line_size 64  assoc 18  total_size 37,748,736
+==========================================================
+  Triangle Counting  -  OpenMP + BINARY SEARCH (chunk=64)
+  Graph: graphs/ca-CondMat.txt   max_threads: 8   runs: 1
+==========================================================
+[preprocess]  n=23133     m=186878      nnz(L)=93439     
+[preprocess]  load=3.582708s  rank=0.010356s  build=0.090938s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         173361        0.906955    0.906955    0.906955    0.906955    1.000x (eff 12.5%)
+[raw]  t=8  runs=0.906955
+==744445== 
+==744445== I refs:        759,082,277
+==744445== I1  misses:          3,845
+==744445== LLi misses:          2,395
+==744445== I1  miss rate:        0.00%
+==744445== LLi miss rate:        0.00%
+==744445== 
+==744445== D refs:        260,733,473  (169,230,985 rd   + 91,502,488 wr)
+==744445== D1  misses:      2,757,292  (  1,913,838 rd   +    843,454 wr)
+==744445== LLd misses:        107,943  (      2,179 rd   +    105,764 wr)
+==744445== D1  miss rate:         1.1% (        1.1%     +        0.9%  )
+==744445== LLd miss rate:         0.0% (        0.0%     +        0.1%  )
+==744445== 
+==744445== LL refs:         2,761,137  (  1,917,683 rd   +    843,454 wr)
+==744445== LL misses:         110,338  (      4,574 rd   +    105,764 wr)
+==744445== LL miss rate:          0.0% (        0.0%     +        0.1%  )
+==744445== 
+==744445== Branches:      161,284,106  (152,445,477 cond +  8,838,629 ind)
+==744445== Mispredicts:     8,634,516  (  8,633,575 cond +        941 ind)
+==744445== Mispred rate:          5.4% (        5.7%     +        0.0%   )
+=== Cachegrind two-pointer (graphs/com-dblp.ungraph.txt, p=8, 1 run) ===
+==744454== Cachegrind, a high-precision tracing profiler
+==744454== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==744454== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==744454== Command: ./bin/tc_omp_dynamic_cg graphs/com-dblp.ungraph.txt 8 --single
+==744454== 
+--744454-- warning: L3 cache found, using its data for the LL simulation.
+--744454-- warning: specified LL cache: line_size 64  assoc 11  total_size 37,486,592
+--744454-- warning: simulated LL cache: line_size 64  assoc 18  total_size 37,748,736
+==744454== brk segment overflow in thread #1: can't grow to 0x4860000
+==744454== (see section Limitations in user manual)
+==744454== NOTE: further instances of this message will not be shown
+==================================================
+  Triangle Counting  -  OpenMP dynamic (chunk=64)
+  Graph: graphs/com-dblp.ungraph.txt   max_threads: 8   runs: 1
+==================================================
+[preprocess]  n=317080    m=2099732     nnz(L)=1049866   
+[preprocess]  load=22.221643s  rank=0.102865s  build=1.015635s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         2224385       1.655726    1.655726    1.655726    1.655726    1.000x (eff 12.5%)
+[raw]  t=8  runs=1.655726
+==744454== 
+==744454== I refs:        4,529,397,996
+==744454== I1  misses:            3,898
+==744454== LLi misses:            2,412
+==744454== I1  miss rate:          0.00%
+==744454== LLi miss rate:          0.00%
+==744454== 
+==744454== D refs:        1,542,796,494  (1,002,761,232 rd   + 540,035,262 wr)
+==744454== D1  misses:       29,169,853  (   23,113,878 rd   +   6,055,975 wr)
+==744454== LLd misses:          547,933  (        2,195 rd   +     545,738 wr)
+==744454== D1  miss rate:           1.9% (          2.3%     +         1.1%  )
+==744454== LLd miss rate:           0.0% (          0.0%     +         0.1%  )
+==744454== 
+==744454== LL refs:          29,173,751  (   23,117,776 rd   +   6,055,975 wr)
+==744454== LL misses:           550,345  (        4,607 rd   +     545,738 wr)
+==744454== LL miss rate:            0.0% (          0.0%     +         0.1%  )
+==744454== 
+==744454== Branches:        890,082,525  (  832,643,093 cond +  57,439,432 ind)
+==744454== Mispredicts:      54,828,313  (   54,827,369 cond +         944 ind)
+==744454== Mispred rate:            6.2% (          6.6%     +         0.0%   )
+=== Cachegrind binary-search (graphs/com-dblp.ungraph.txt, p=8, 1 run) ===
+==744465== Cachegrind, a high-precision tracing profiler
+==744465== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==744465== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==744465== Command: ./bin/tc_omp_binary_cg graphs/com-dblp.ungraph.txt 8 --single
+==744465== 
+--744465-- warning: L3 cache found, using its data for the LL simulation.
+--744465-- warning: specified LL cache: line_size 64  assoc 11  total_size 37,486,592
+--744465-- warning: simulated LL cache: line_size 64  assoc 18  total_size 37,748,736
+==744465== brk segment overflow in thread #1: can't grow to 0x4860000
+==744465== (see section Limitations in user manual)
+==744465== NOTE: further instances of this message will not be shown
+==========================================================
+  Triangle Counting  -  OpenMP + BINARY SEARCH (chunk=64)
+  Graph: graphs/com-dblp.ungraph.txt   max_threads: 8   runs: 1
+==========================================================
+[preprocess]  n=317080    m=2099732     nnz(L)=1049866   
+[preprocess]  load=21.921901s  rank=0.102350s  build=1.014424s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         2224385       2.427376    2.427376    2.427376    2.427376    1.000x (eff 12.5%)
+[raw]  t=8  runs=2.427376
+==744465== 
+==744465== I refs:        4,822,338,946
+==744465== I1  misses:            3,905
+==744465== LLi misses:            2,416
+==744465== I1  miss rate:          0.00%
+==744465== LLi miss rate:          0.00%
+==744465== 
+==744465== D refs:        1,561,472,416  (1,020,766,816 rd   + 540,705,600 wr)
+==744465== D1  misses:       29,167,292  (   23,111,305 rd   +   6,055,987 wr)
+==744465== LLd misses:          547,932  (        2,194 rd   +     545,738 wr)
+==744465== D1  miss rate:           1.9% (          2.3%     +         1.1%  )
+==744465== LLd miss rate:           0.0% (          0.0%     +         0.1%  )
+==744465== 
+==744465== LL refs:          29,171,197  (   23,115,210 rd   +   6,055,987 wr)
+==744465== LL misses:           550,348  (        4,610 rd   +     545,738 wr)
+==744465== LL miss rate:            0.0% (          0.0%     +         0.1%  )
+==744465== 
+==744465== Branches:        981,295,577  (  923,856,145 cond +  57,439,432 ind)
+==744465== Mispredicts:      72,145,845  (   72,144,901 cond +         944 ind)
+==744465== Mispred rate:            7.4% (          7.8%     +         0.0%   )

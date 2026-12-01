@@ -35,6 +35,13 @@ mkdir -p results
     gcc --version
     echo "CFLAGS: -O3 -std=c11 -Wall -Wextra -march=native -fopenmp -lm"
     echo ""
+    echo "=== OMP ENVIRONMENT ==="
+    env | grep -E "^OMP_" || echo "(unset at job start; scripts set OMP_PLACES=cores OMP_PROC_BIND=close|spread)"
+    echo ""
+    echo "=== CPU FREQUENCY / TURBO ==="
+    cpupower frequency-info 2>/dev/null || echo "cpupower unavailable to unprivileged PBS job"
+    grep -m 4 "cpu MHz" /proc/cpuinfo 2>/dev/null || true
+    echo ""
     echo "=== GIT REVISION ==="
     git rev-parse HEAD 2>/dev/null || echo "not a git repo"
 } > results/env_info.txt

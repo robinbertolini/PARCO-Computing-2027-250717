@@ -1,0 +1,845 @@
+==================================================================
+B8/B9/B10: ENVIRONMENT, NUMA, FREQUENCY, OMP VARS
+==================================================================
+=== HOSTNAME & DATE ===
+hpc3-c11-n24.unitn.it
+2026-12-01T10:09:42+01:00
+
+=== CPU & NUMA TOPOLOGY ===
+CPU(s):                                  96
+On-line CPU(s) list:                     0-95
+Model name:                              Intel(R) Xeon(R) Gold 6252N CPU @ 2.30GHz
+Thread(s) per core:                      1
+Core(s) per socket:                      24
+Socket(s):                               4
+NUMA node(s):                            4
+NUMA node0 CPU(s):                       0-23
+NUMA node1 CPU(s):                       24-47
+NUMA node2 CPU(s):                       48-71
+NUMA node3 CPU(s):                       72-95
+available: 4 nodes (0-3)
+node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+node 0 size: 192555 MB
+node 0 free: 25024 MB
+node 1 cpus: 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47
+node 1 size: 193529 MB
+node 1 free: 4239 MB
+node 2 cpus: 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71
+node 2 size: 193529 MB
+node 2 free: 27581 MB
+node 3 cpus: 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95
+node 3 size: 193525 MB
+node 3 free: 25739 MB
+node distances:
+node     0    1    2    3 
+   0:   10   21   21   21 
+   1:   21   10   21   21 
+   2:   21   21   10   21 
+   3:   21   21   21   10 
+Cpus_allowed_list:	32-63
+Mems_allowed_list:	0-3
+node0: 0-23
+node1: 24-47
+node2: 48-71
+node3: 72-95
+
+=== COMPILER & FLAGS ===
+gcc (GCC) 13.3.0
+CFLAGS=-O3 -std=c11 -Wall -Wextra -march=native -fopenmp -lm
+
+=== OMP ENV ===
+OMP_NUM_THREADS=32
+
+=== CPU FREQUENCY / TURBO (B8) ===
+analyzing CPU 54:
+  no or unknown cpufreq driver is active on this CPU
+  CPUs which run at the same hardware frequency: Not Available
+  CPUs which need to have their frequency coordinated by software: Not Available
+  maximum transition latency:  Cannot determine or is not supported.
+Not Available
+  available cpufreq governors: Not Available
+  Unable to determine current policy
+  current CPU frequency:  Unable to call to kernel
+  boost state support:
+    Supported: yes
+    Active: yes
+cpu MHz		: 2599.992
+cpu MHz		: 2600.002
+cpu MHz		: 2599.993
+cpu MHz		: 2600.009
+cpu MHz		: 2600.004
+cpu MHz		: 2600.000
+cpu MHz		: 2599.993
+cpu MHz		: 2599.998
+
+=== GIT REVISION ===
+not a git repo
+
+==================================================================
+B2: REBUILD WITH BENCH_RUNS=50 FOR NARROW 95% CI
+==================================================================
+rm -rf bin
+mkdir -p bin
+gcc -O3 -std=c11 -Wall -Wextra -march=native -DBENCH_RUNS=50 src/tc_serial.c -o bin/tc_serial -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -DBENCH_RUNS=50 -fopenmp src/tc_omp_dynamic.c -o bin/tc_omp_dynamic -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -DBENCH_RUNS=50 -fopenmp -DOMP_CHUNK=1 src/tc_omp_dynamic.c -o bin/tc_omp_dyn1 -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -DBENCH_RUNS=50 -fopenmp -DOMP_CHUNK=256 src/tc_omp_dynamic.c -o bin/tc_omp_dyn256 -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -DBENCH_RUNS=50 -fopenmp src/tc_omp_static.c -o bin/tc_omp_static -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -DBENCH_RUNS=50 -fopenmp src/tc_omp_binary.c -o bin/tc_omp_binary -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -DBENCH_RUNS=50 -fopenmp src/tc_serial.c -o bin/tc_serial_ompflag -lm
+  K3                        tc_serial            t=1   expected=     1  got=         1  OK
+  K3                        tc_omp_dynamic       t=1   expected=     1  got=         1  OK
+  K3                        tc_omp_dynamic       t=2   expected=     1  got=         1  OK
+  K3                        tc_omp_dynamic       t=4   expected=     1  got=         1  OK
+  K3                        tc_omp_dynamic       t=8   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn1          t=1   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn1          t=2   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn1          t=4   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn1          t=8   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn256        t=1   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn256        t=2   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn256        t=4   expected=     1  got=         1  OK
+  K3                        tc_omp_dyn256        t=8   expected=     1  got=         1  OK
+  K3                        tc_omp_static        t=1   expected=     1  got=         1  OK
+  K3                        tc_omp_static        t=2   expected=     1  got=         1  OK
+  K3                        tc_omp_static        t=4   expected=     1  got=         1  OK
+  K3                        tc_omp_static        t=8   expected=     1  got=         1  OK
+  K3                        tc_omp_binary        t=1   expected=     1  got=         1  OK
+  K3                        tc_omp_binary        t=2   expected=     1  got=         1  OK
+  K3                        tc_omp_binary        t=4   expected=     1  got=         1  OK
+  K3                        tc_omp_binary        t=8   expected=     1  got=         1  OK
+  K4                        tc_serial            t=1   expected=     4  got=         4  OK
+  K4                        tc_omp_dynamic       t=1   expected=     4  got=         4  OK
+  K4                        tc_omp_dynamic       t=2   expected=     4  got=         4  OK
+  K4                        tc_omp_dynamic       t=4   expected=     4  got=         4  OK
+  K4                        tc_omp_dynamic       t=8   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn1          t=1   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn1          t=2   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn1          t=4   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn1          t=8   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn256        t=1   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn256        t=2   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn256        t=4   expected=     4  got=         4  OK
+  K4                        tc_omp_dyn256        t=8   expected=     4  got=         4  OK
+  K4                        tc_omp_static        t=1   expected=     4  got=         4  OK
+  K4                        tc_omp_static        t=2   expected=     4  got=         4  OK
+  K4                        tc_omp_static        t=4   expected=     4  got=         4  OK
+  K4                        tc_omp_static        t=8   expected=     4  got=         4  OK
+  K4                        tc_omp_binary        t=1   expected=     4  got=         4  OK
+  K4                        tc_omp_binary        t=2   expected=     4  got=         4  OK
+  K4                        tc_omp_binary        t=4   expected=     4  got=         4  OK
+  K4                        tc_omp_binary        t=8   expected=     4  got=         4  OK
+  K5                        tc_serial            t=1   expected=    10  got=        10  OK
+  K5                        tc_omp_dynamic       t=1   expected=    10  got=        10  OK
+  K5                        tc_omp_dynamic       t=2   expected=    10  got=        10  OK
+  K5                        tc_omp_dynamic       t=4   expected=    10  got=        10  OK
+  K5                        tc_omp_dynamic       t=8   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn1          t=1   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn1          t=2   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn1          t=4   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn1          t=8   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn256        t=1   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn256        t=2   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn256        t=4   expected=    10  got=        10  OK
+  K5                        tc_omp_dyn256        t=8   expected=    10  got=        10  OK
+  K5                        tc_omp_static        t=1   expected=    10  got=        10  OK
+  K5                        tc_omp_static        t=2   expected=    10  got=        10  OK
+  K5                        tc_omp_static        t=4   expected=    10  got=        10  OK
+  K5                        tc_omp_static        t=8   expected=    10  got=        10  OK
+  K5                        tc_omp_binary        t=1   expected=    10  got=        10  OK
+  K5                        tc_omp_binary        t=2   expected=    10  got=        10  OK
+  K5                        tc_omp_binary        t=4   expected=    10  got=        10  OK
+  K5                        tc_omp_binary        t=8   expected=    10  got=        10  OK
+  square_diag               tc_serial            t=1   expected=     2  got=         2  OK
+  square_diag               tc_omp_dynamic       t=1   expected=     2  got=         2  OK
+  square_diag               tc_omp_dynamic       t=2   expected=     2  got=         2  OK
+  square_diag               tc_omp_dynamic       t=4   expected=     2  got=         2  OK
+  square_diag               tc_omp_dynamic       t=8   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn1          t=1   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn1          t=2   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn1          t=4   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn1          t=8   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn256        t=1   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn256        t=2   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn256        t=4   expected=     2  got=         2  OK
+  square_diag               tc_omp_dyn256        t=8   expected=     2  got=         2  OK
+  square_diag               tc_omp_static        t=1   expected=     2  got=         2  OK
+  square_diag               tc_omp_static        t=2   expected=     2  got=         2  OK
+  square_diag               tc_omp_static        t=4   expected=     2  got=         2  OK
+  square_diag               tc_omp_static        t=8   expected=     2  got=         2  OK
+  square_diag               tc_omp_binary        t=1   expected=     2  got=         2  OK
+  square_diag               tc_omp_binary        t=2   expected=     2  got=         2  OK
+  square_diag               tc_omp_binary        t=4   expected=     2  got=         2  OK
+  square_diag               tc_omp_binary        t=8   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_serial            t=1   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dynamic       t=1   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dynamic       t=2   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dynamic       t=4   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dynamic       t=8   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn1          t=1   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn1          t=2   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn1          t=4   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn1          t=8   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn256        t=1   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn256        t=2   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn256        t=4   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_dyn256        t=8   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_static        t=1   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_static        t=2   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_static        t=4   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_static        t=8   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_binary        t=1   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_binary        t=2   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_binary        t=4   expected=     2  got=         2  OK
+  two_K3_share_vertex       tc_omp_binary        t=8   expected=     2  got=         2  OK
+  K3_3_bipartite            tc_serial            t=1   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dynamic       t=1   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dynamic       t=2   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dynamic       t=4   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dynamic       t=8   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn1          t=1   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn1          t=2   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn1          t=4   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn1          t=8   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn256        t=1   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn256        t=2   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn256        t=4   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_dyn256        t=8   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_static        t=1   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_static        t=2   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_static        t=4   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_static        t=8   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_binary        t=1   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_binary        t=2   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_binary        t=4   expected=     0  got=         0  OK
+  K3_3_bipartite            tc_omp_binary        t=8   expected=     0  got=         0  OK
+  path5                     tc_serial            t=1   expected=     0  got=         0  OK
+  path5                     tc_omp_dynamic       t=1   expected=     0  got=         0  OK
+  path5                     tc_omp_dynamic       t=2   expected=     0  got=         0  OK
+  path5                     tc_omp_dynamic       t=4   expected=     0  got=         0  OK
+  path5                     tc_omp_dynamic       t=8   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn1          t=1   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn1          t=2   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn1          t=4   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn1          t=8   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn256        t=1   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn256        t=2   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn256        t=4   expected=     0  got=         0  OK
+  path5                     tc_omp_dyn256        t=8   expected=     0  got=         0  OK
+  path5                     tc_omp_static        t=1   expected=     0  got=         0  OK
+  path5                     tc_omp_static        t=2   expected=     0  got=         0  OK
+  path5                     tc_omp_static        t=4   expected=     0  got=         0  OK
+  path5                     tc_omp_static        t=8   expected=     0  got=         0  OK
+  path5                     tc_omp_binary        t=1   expected=     0  got=         0  OK
+  path5                     tc_omp_binary        t=2   expected=     0  got=         0  OK
+  path5                     tc_omp_binary        t=4   expected=     0  got=         0  OK
+  path5                     tc_omp_binary        t=8   expected=     0  got=         0  OK
+
+ALL TINY TESTS PASSED (results/tiny_validation.tsv)
+--- B2: Exp0/Exp1/Exp2/Exp3 with 50 runs ---
+=== ca-AstroPh (serial) ===
+  preproc=0.238050s (load=0.225897 rank=0.000592 build=0.011561) | tri=1351441 | med=0.047234s p90=0.047300s
+=== ca-CondMat (serial) ===
+  preproc=0.112903s (load=0.108021 rank=0.000323 build=0.004559) | tri=173361 | med=0.007854s p90=0.007863s
+=== ca-HepTh (serial) ===
+  preproc=0.054547s (load=0.053304 rank=0.000101 build=0.001142) | tri=28339 | med=0.001312s p90=0.001317s
+=== com-dblp.ungraph (serial) ===
+  preproc=0.660635s (load=0.609040 rank=0.003377 build=0.048218) | tri=2224385 | med=0.080441s p90=0.080500s
+=== facebook_combined (serial) ===
+  preproc=0.126894s (load=0.121231 rank=0.000258 build=0.005405) | tri=1612010 | med=0.027485s p90=0.027500s
+=== K_500 (serial) ===
+  preproc=0.049291s (load=0.046089 rank=0.000376 build=0.002826) | tri=20708500 | med=0.035492s p90=0.035504s
+Done -> results/exp0_baseline.tsv
+=== ca-AstroPh ===
+  t=1  tri=1351441    min=0.043211 med=0.043248 p90=0.043262 S_p1=1.0000x (100.0%) S_ser=1.0922x
+  t=2  tri=1351441    min=0.021730 med=0.021754 p90=0.021766 S_p1=1.9880x (99.4%) S_ser=2.1713x
+  t=4  tri=1351441    min=0.013693 med=0.013767 p90=0.013833 S_p1=3.1414x (78.5%) S_ser=3.4310x
+  t=8  tri=1351441    min=0.010174 med=0.010237 p90=0.010336 S_p1=4.2247x (52.8%) S_ser=4.6140x
+
+=== ca-CondMat ===
+  t=1  tri=173361     min=0.007435 med=0.007447 p90=0.007454 S_p1=1.0000x (100.0%) S_ser=1.0547x
+  t=2  tri=173361     min=0.003994 med=0.004003 p90=0.004009 S_p1=1.8604x (93.0%) S_ser=1.9620x
+  t=4  tri=173361     min=0.002372 med=0.002380 p90=0.002384 S_p1=3.1290x (78.2%) S_ser=3.3000x
+  t=8  tri=173361     min=0.001652 med=0.001660 p90=0.001707 S_p1=4.4861x (56.1%) S_ser=4.7313x
+
+=== ca-HepTh ===
+  t=1  tri=28339      min=0.001262 med=0.001268 p90=0.001273 S_p1=1.0000x (100.0%) S_ser=1.0347x
+  t=2  tri=28339      min=0.000678 med=0.000684 p90=0.000687 S_p1=1.8538x (92.7%) S_ser=1.9181x
+  t=4  tri=28339      min=0.000427 med=0.000430 p90=0.000435 S_p1=2.9488x (73.7%) S_ser=3.0512x
+  t=8  tri=28339      min=0.000312 med=0.000317 p90=0.000328 S_p1=4.0000x (50.0%) S_ser=4.1388x
+
+=== com-dblp.ungraph ===
+  t=1  tri=2224385    min=0.076442 med=0.076517 p90=0.076553 S_p1=1.0000x (100.0%) S_ser=1.0513x
+  t=2  tri=2224385    min=0.038677 med=0.038718 p90=0.038743 S_p1=1.9763x (98.8%) S_ser=2.0776x
+  t=4  tri=2224385    min=0.020216 med=0.020248 p90=0.020270 S_p1=3.7790x (94.5%) S_ser=3.9728x
+  t=8  tri=2224385    min=0.011223 med=0.011315 p90=0.011421 S_p1=6.7624x (84.5%) S_ser=7.1092x
+
+=== facebook_combined ===
+  t=1  tri=1612010    min=0.024439 med=0.024477 p90=0.024538 S_p1=1.0000x (100.0%) S_ser=1.1229x
+  t=2  tri=1612010    min=0.012582 med=0.012599 p90=0.012609 S_p1=1.9428x (97.1%) S_ser=2.1815x
+  t=4  tri=1612010    min=0.008318 med=0.008328 p90=0.008338 S_p1=2.9391x (73.5%) S_ser=3.3003x
+  t=8  tri=1612010    min=0.006391 med=0.006412 p90=0.006468 S_p1=3.8174x (47.7%) S_ser=4.2865x
+
+=== K_500 ===
+  t=1  tri=20708500   min=0.021926 med=0.021939 p90=0.021953 S_p1=1.0000x (100.0%) S_ser=1.6178x
+  t=2  tri=20708500   min=0.012335 med=0.012345 p90=0.012350 S_p1=1.7772x (88.9%) S_ser=2.8750x
+  t=4  tri=20708500   min=0.007806 med=0.007813 p90=0.007816 S_p1=2.8080x (70.2%) S_ser=4.5427x
+  t=8  tri=20708500   min=0.006113 med=0.006135 p90=0.006203 S_p1=3.5760x (44.7%) S_ser=5.7852x
+
+Done -> results/exp1_scaling.tsv
+=== ca-AstroPh ===
+  static    tri=1351441     min=0.048120  med=0.048180  p90=0.048228
+  dyn1      tri=1351441     min=0.006236  med=0.006259  p90=0.006371
+  dyn64     tri=1351441     min=0.010175  med=0.010214  p90=0.010288
+  dyn256    tri=1351441     min=0.014137  med=0.014194  p90=0.014259
+
+=== ca-CondMat ===
+  static    tri=173361      min=0.007866  med=0.007893  p90=0.007956
+  dyn1      tri=173361      min=0.001887  med=0.001898  p90=0.001936
+  dyn64     tri=173361      min=0.001653  med=0.001662  p90=0.001715
+  dyn256    tri=173361      min=0.002457  med=0.002468  p90=0.002528
+
+=== ca-HepTh ===
+  static    tri=28339       min=0.001243  med=0.001249  p90=0.001287
+  dyn1      tri=28339       min=0.000555  med=0.000566  p90=0.000581
+  dyn64     tri=28339       min=0.000313  med=0.000320  p90=0.000331
+  dyn256    tri=28339       min=0.000501  med=0.000511  p90=0.000529
+
+=== com-dblp.ungraph ===
+  static    tri=2224385     min=0.080947  med=0.081011  p90=0.081045
+  dyn1      tri=2224385     min=0.022423  med=0.022520  p90=0.022595
+  dyn64     tri=2224385     min=0.011214  med=0.011292  p90=0.011335
+  dyn256    tri=2224385     min=0.013916  med=0.014017  p90=0.014086
+
+=== facebook_combined ===
+  static    tri=1612010     min=0.024072  med=0.024104  p90=0.024168
+  dyn1      tri=1612010     min=0.003646  med=0.003661  p90=0.003743
+  dyn64     tri=1612010     min=0.006393  med=0.006419  p90=0.006494
+  dyn256    tri=1612010     min=0.013564  med=0.013619  p90=0.013683
+
+=== K_500 ===
+  static    tri=20708500    min=0.012762  med=0.012770  p90=0.012835
+  dyn1      tri=20708500    min=0.002808  med=0.002830  p90=0.002882
+  dyn64     tri=20708500    min=0.006110  med=0.006138  p90=0.006208
+  dyn256    tri=20708500    min=0.018929  med=0.018960  p90=0.019026
+
+Done -> results/exp2_scheduling.tsv
+graph                   ptr_med(s)  bin_med(s)     ratio
+----------------------  ----------  ----------  --------
+ca-AstroPh                0.010231    0.025127     2.456
+ca-CondMat                0.001660    0.003258     1.963
+ca-HepTh                  0.000322    0.000514     1.596
+com-dblp.ungraph          0.011291    0.020192     1.788
+facebook_combined         0.006407    0.019938     3.112
+K_500                     0.006142    0.110544    17.998
+
+Done -> results/exp3_intersection.tsv
+
+==================================================================
+B1: MULTI-NUMA AFFINITY (OMP_PROC_BIND=close vs spread, 50 runs)
+==================================================================
+=== Allocation cpuset check ===
+Cpus_allowed_list:	32-63
+Mems_allowed_list:	0-3
+=== Thread placement verification (OMP_DISPLAY_AFFINITY=TRUE, p=8) ===
+--- close ---
+level 1 thread 0x14c2ebf91500 affinity 32
+level 1 thread 0x14c2ebbff640 affinity 33
+level 1 thread 0x14c2eb9fe640 affinity 34
+level 1 thread 0x14c2eb7fd640 affinity 35
+level 1 thread 0x14c2eb5fc640 affinity 36
+level 1 thread 0x14c2eb3fb640 affinity 37
+level 1 thread 0x14c2eb1fa640 affinity 38
+level 1 thread 0x14c2eaff9640 affinity 39
+--- spread ---
+level 1 thread 0x14c3b5f15500 affinity 32
+level 1 thread 0x14c3b5bff640 affinity 36
+level 1 thread 0x14c3b59fe640 affinity 40
+level 1 thread 0x14c3b57fd640 affinity 44
+level 1 thread 0x14c3b55fc640 affinity 48
+level 1 thread 0x14c3b53fb640 affinity 52
+level 1 thread 0x14c3b51fa640 affinity 56
+level 1 thread 0x14c3b4ff9640 affinity 60
+graph                    close_med  spread_med     ratio   triangles
+----------------------  ----------  ----------  --------  ----------
+ca-AstroPh                0.010218    0.009931     0.972     1351441
+ca-CondMat                0.001660    0.001667     1.004      173361
+ca-HepTh                  0.000320    0.000321     1.003       28339
+com-dblp.ungraph          0.011294    0.011148     0.987     2224385
+facebook_combined         0.006422    0.006224     0.969     1612010
+K_500                     0.006211    0.005979     0.963    20708500
+
+Done -> results/exp4_affinity.tsv
+
+==================================================================
+B9: NUMACTL --MEMBIND=0 vs INTERLEAVE vs DEFAULT (com-dblp, p=8)
+==================================================================
+# numactl --membind test on com-dblp.ungraph (p=8, dynamic 64, 50 runs)
+--- default first-touch (close) ---
+==================================================
+  Triangle Counting  -  OpenMP dynamic (chunk=64)
+  Graph: graphs/com-dblp.ungraph.txt   max_threads: 8   runs: 50
+==================================================
+[preprocess]  n=317080    m=2099732     nnz(L)=1049866   
+[preprocess]  load=0.667501s  rank=0.004086s  build=0.053852s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         2224385       0.011223    0.011296    0.011361    0.011448    1.000x (eff 12.5%)
+[raw]  t=8  runs=0.011448,0.011383,0.011324,0.011384,0.011223,0.011258,0.011248,0.011326,0.011355,0.011377,0.011241,0.011265,0.011270,0.011242,0.011321,0.011272,0.011315,0.011305,0.011243,0.011239,0.011324,0.011276,0.011339,0.011253,0.011281,0.011225,0.011361,0.011242,0.011226,0.011255,0.011262,0.011438,0.011232,0.011351,0.011339,0.011237,0.011316,0.011282,0.011299,0.011298,0.011349,0.011314,0.011233,0.011243,0.011303,0.011319,0.011292,0.011323,0.011294,0.011338
+--- numactl --membind=0 (close) ---
+==================================================
+  Triangle Counting  -  OpenMP dynamic (chunk=64)
+  Graph: graphs/com-dblp.ungraph.txt   max_threads: 8   runs: 50
+==================================================
+[preprocess]  n=317080    m=2099732     nnz(L)=1049866   
+[preprocess]  load=0.679259s  rank=0.004665s  build=0.056187s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         2224385       0.011224    0.011310    0.011410    0.011481    1.000x (eff 12.5%)
+[raw]  t=8  runs=0.011465,0.011265,0.011247,0.011246,0.011396,0.011481,0.011438,0.011237,0.011334,0.011336,0.011327,0.011316,0.011247,0.011319,0.011224,0.011308,0.011260,0.011313,0.011314,0.011353,0.011258,0.011304,0.011259,0.011243,0.011375,0.011234,0.011288,0.011314,0.011260,0.011324,0.011346,0.011226,0.011243,0.011358,0.011324,0.011235,0.011313,0.011256,0.011375,0.011316,0.011421,0.011306,0.011249,0.011431,0.011303,0.011263,0.011319,0.011410,0.011224,0.011303
+--- numactl --membind=0 (spread) ---
+==================================================
+  Triangle Counting  -  OpenMP dynamic (chunk=64)
+  Graph: graphs/com-dblp.ungraph.txt   max_threads: 8   runs: 50
+==================================================
+[preprocess]  n=317080    m=2099732     nnz(L)=1049866   
+[preprocess]  load=0.669782s  rank=0.004427s  build=0.056180s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         2224385       0.011153    0.011201    0.011342    0.011379    1.000x (eff 12.5%)
+[raw]  t=8  runs=0.011220,0.011333,0.011323,0.011160,0.011308,0.011189,0.011153,0.011192,0.011189,0.011318,0.011161,0.011215,0.011202,0.011247,0.011342,0.011155,0.011186,0.011324,0.011184,0.011198,0.011159,0.011355,0.011202,0.011379,0.011189,0.011224,0.011328,0.011317,0.011158,0.011169,0.011266,0.011269,0.011360,0.011361,0.011197,0.011160,0.011156,0.011201,0.011197,0.011196,0.011202,0.011254,0.011331,0.011359,0.011179,0.011190,0.011188,0.011198,0.011203,0.011162
+--- numactl --interleave=all (spread) ---
+==================================================
+  Triangle Counting  -  OpenMP dynamic (chunk=64)
+  Graph: graphs/com-dblp.ungraph.txt   max_threads: 8   runs: 50
+==================================================
+[preprocess]  n=317080    m=2099732     nnz(L)=1049866   
+[preprocess]  load=0.672460s  rank=0.003949s  build=0.055136s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         2224385       0.011133    0.011187    0.011321    0.011333    1.000x (eff 12.5%)
+[raw]  t=8  runs=0.011206,0.011316,0.011321,0.011187,0.011139,0.011300,0.011155,0.011305,0.011179,0.011191,0.011310,0.011164,0.011145,0.011177,0.011196,0.011305,0.011168,0.011210,0.011305,0.011321,0.011333,0.011179,0.011160,0.011180,0.011188,0.011326,0.011216,0.011169,0.011157,0.011133,0.011315,0.011174,0.011201,0.011303,0.011169,0.011189,0.011328,0.011159,0.011170,0.011175,0.011315,0.011180,0.011151,0.011156,0.011209,0.011181,0.011303,0.011174,0.011147,0.011325
+
+==================================================================
+B4: INVESTIGATE SERIAL vs OPENMP p=1 ANOMALY (K_500 & com-dblp)
+==================================================================
+# B4 Serial vs OpenMP p=1 isolation test (all 50 runs)
+=== graphs/K_500.txt ===
+[1] tc_serial (no -fopenmp):
+[result]  triangles = 20708500
+[timing]  runs=50  min=0.035479s  median=0.035489s  p90=0.035508s  max=0.035959s
+[2] tc_serial_ompflag (-fopenmp, NO pragmas):
+[result]  triangles = 20708500
+[timing]  runs=50  min=0.035473s  median=0.035488s  p90=0.035498s  max=0.035579s
+[3] tc_omp_dynamic p=1 OMP_PROC_BIND=false:
+1         20708500      0.020106    0.020121    0.020134    0.020272    1.000x (eff 100.0%)
+[4] tc_omp_dynamic p=1 OMP_PROC_BIND=close:
+1         20708500      0.021931    0.021942    0.021949    0.022008    1.000x (eff 100.0%)
+=== graphs/com-dblp.ungraph.txt ===
+[1] tc_serial (no -fopenmp):
+[result]  triangles = 2224385
+[timing]  runs=50  min=0.080287s  median=0.080368s  p90=0.080413s  max=0.080867s
+[2] tc_serial_ompflag (-fopenmp, NO pragmas):
+[result]  triangles = 2224385
+[timing]  runs=50  min=0.080252s  median=0.080341s  p90=0.080409s  max=0.080783s
+[3] tc_omp_dynamic p=1 OMP_PROC_BIND=false:
+1         2224385       0.070415    0.070454    0.070500    0.070903    1.000x (eff 100.0%)
+[4] tc_omp_dynamic p=1 OMP_PROC_BIND=close:
+1         2224385       0.076355    0.076430    0.076468    0.076560    1.000x (eff 100.0%)
+=== graphs/ca-AstroPh.txt ===
+[1] tc_serial (no -fopenmp):
+[result]  triangles = 1351441
+[timing]  runs=50  min=0.047185s  median=0.047214s  p90=0.047244s  max=0.047678s
+[2] tc_serial_ompflag (-fopenmp, NO pragmas):
+[result]  triangles = 1351441
+[timing]  runs=50  min=0.047187s  median=0.047231s  p90=0.047264s  max=0.047409s
+[3] tc_omp_dynamic p=1 OMP_PROC_BIND=false:
+1         1351441       0.039626    0.039666    0.039692    0.039821    1.000x (eff 100.0%)
+[4] tc_omp_dynamic p=1 OMP_PROC_BIND=close:
+1         1351441       0.043246    0.043279    0.043306    0.043377    1.000x (eff 100.0%)
+
+==================================================================
+B3 & B5: PERF OR VALGRIND CACHEGRIND (compiled with -march=x86-64)
+==================================================================
+perf blocked; running valgrind --tool=cachegrind with -march=x86-64 (no AVX-512)...
+=== Cachegrind two-pointer (graphs/K_500.txt, p=8, 1 run) ===
+==744380== Cachegrind, a high-precision tracing profiler
+==744380== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==744380== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==744380== Command: ./bin/tc_omp_dynamic_cg graphs/K_500.txt 8 --single
+==744380== 
+--744380-- warning: L3 cache found, using its data for the LL simulation.
+--744380-- warning: specified LL cache: line_size 64  assoc 11  total_size 37,486,592
+--744380-- warning: simulated LL cache: line_size 64  assoc 18  total_size 37,748,736
+==================================================
+  Triangle Counting  -  OpenMP dynamic (chunk=64)
+  Graph: graphs/K_500.txt   max_threads: 8   runs: 1
+==================================================
+[preprocess]  n=500       m=249500      nnz(L)=124750    
+[preprocess]  load=2.208518s  rank=0.007652s  build=0.116156s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         20708500      1.708093    1.708093    1.708093    1.708093    1.000x (eff 12.5%)
+[raw]  t=8  runs=1.708093
+==744380== 
+==744380== I refs:        1,180,091,972
+==744380== I1  misses:            3,833
+==744380== LLi misses:            2,391
+==744380== I1  miss rate:          0.00%
+==744380== LLi miss rate:          0.00%
+==744380== 
+==744380== D refs:          254,812,279  (194,261,924 rd   + 60,550,355 wr)
+==744380== D1  misses:        3,739,804  (  3,247,775 rd   +    492,029 wr)
+==744380== LLd misses:           73,217  (      2,180 rd   +     71,037 wr)
+==744380== D1  miss rate:           1.5% (        1.7%     +        0.8%  )
+==744380== LLd miss rate:           0.0% (        0.0%     +        0.1%  )
+==744380== 
+==744380== LL refs:           3,743,637  (  3,251,608 rd   +    492,029 wr)
+==744380== LL misses:            75,608  (      4,571 rd   +     71,037 wr)
+==744380== LL miss rate:            0.0% (        0.0%     +        0.1%  )
+==744380== 
+==744380== Branches:        224,689,436  (218,746,337 cond +  5,943,099 ind)
+==744380== Mispredicts:       2,749,349  (  2,748,408 cond +        941 ind)
+==744380== Mispred rate:            1.2% (        1.3%     +        0.0%   )
+=== Cachegrind binary-search (graphs/K_500.txt, p=8, 1 run) ===
+==744389== Cachegrind, a high-precision tracing profiler
+==744389== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==744389== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==744389== Command: ./bin/tc_omp_binary_cg graphs/K_500.txt 8 --single
+==744389== 
+--744389-- warning: L3 cache found, using its data for the LL simulation.
+--744389-- warning: specified LL cache: line_size 64  assoc 11  total_size 37,486,592
+--744389-- warning: simulated LL cache: line_size 64  assoc 18  total_size 37,748,736
+==========================================================
+  Triangle Counting  -  OpenMP + BINARY SEARCH (chunk=64)
+  Graph: graphs/K_500.txt   max_threads: 8   runs: 1
+==========================================================
+[preprocess]  n=500       m=249500      nnz(L)=124750    
+[preprocess]  load=2.212752s  rank=0.007655s  build=0.116131s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         20708500      8.246090    8.246090    8.246090    8.246090    1.000x (eff 12.5%)
+[raw]  t=8  runs=8.246090
+==744389== 
+==744389== I refs:        4,065,804,032
+==744389== I1  misses:            3,838
+==744389== LLi misses:            2,395
+==744389== I1  miss rate:          0.00%
+==744389== LLi miss rate:          0.00%
+==744389== 
+==744389== D refs:          568,648,435  (508,096,045 rd   + 60,552,390 wr)
+==744389== D1  misses:        3,739,077  (  3,247,043 rd   +    492,034 wr)
+==744389== LLd misses:           73,220  (      2,179 rd   +     71,041 wr)
+==744389== D1  miss rate:           0.7% (        0.6%     +        0.8%  )
+==744389== LLd miss rate:           0.0% (        0.0%     +        0.1%  )
+==744389== 
+==744389== LL refs:           3,742,915  (  3,250,881 rd   +    492,034 wr)
+==744389== LL misses:            75,615  (      4,574 rd   +     71,041 wr)
+==744389== LL miss rate:            0.0% (        0.0%     +        0.1%  )
+==744389== 
+==744389== Branches:        932,493,147  (926,550,043 cond +  5,943,104 ind)
+==744389== Mispredicts:     109,040,154  (109,039,213 cond +        941 ind)
+==744389== Mispred rate:           11.7% (       11.8%     +        0.0%   )
+=== Cachegrind two-pointer (graphs/ca-CondMat.txt, p=8, 1 run) ===
+==744433== Cachegrind, a high-precision tracing profiler
+==744433== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==744433== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==744433== Command: ./bin/tc_omp_dynamic_cg graphs/ca-CondMat.txt 8 --single
+==744433== 
+--744433-- warning: L3 cache found, using its data for the LL simulation.
+--744433-- warning: specified LL cache: line_size 64  assoc 11  total_size 37,486,592
+--744433-- warning: simulated LL cache: line_size 64  assoc 18  total_size 37,748,736
+==================================================
+  Triangle Counting  -  OpenMP dynamic (chunk=64)
+  Graph: graphs/ca-CondMat.txt   max_threads: 8   runs: 1
+==================================================
+[preprocess]  n=23133     m=186878      nnz(L)=93439     
+[preprocess]  load=3.563574s  rank=0.010478s  build=0.091618s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         173361        0.813337    0.813337    0.813337    0.813337    1.000x (eff 12.5%)
+[raw]  t=8  runs=0.813337
+==744433== 
+==744433== I refs:        736,716,557
+==744433== I1  misses:          3,848
+==744433== LLi misses:          2,392
+==744433== I1  miss rate:        0.00%
+==744433== LLi miss rate:        0.00%
+==744433== 
+==744433== D refs:        259,746,836  (168,299,546 rd   + 91,447,290 wr)
+==744433== D1  misses:      2,757,671  (  1,914,270 rd   +    843,401 wr)
+==744433== LLd misses:        107,938  (      2,178 rd   +    105,760 wr)
+==744433== D1  miss rate:         1.1% (        1.1%     +        0.9%  )
+==744433== LLd miss rate:         0.0% (        0.0%     +        0.1%  )
+==744433== 
+==744433== LL refs:         2,761,519  (  1,918,118 rd   +    843,401 wr)
+==744433== LL misses:         110,330  (      4,570 rd   +    105,760 wr)
+==744433== LL miss rate:          0.0% (        0.0%     +        0.1%  )
+==744433== 
+==744433== Branches:      154,028,818  (145,190,189 cond +  8,838,629 ind)
+==744433== Mispredicts:     7,144,352  (  7,143,411 cond +        941 ind)
+==744433== Mispred rate:          4.6% (        4.9%     +        0.0%   )
+=== Cachegrind binary-search (graphs/ca-CondMat.txt, p=8, 1 run) ===
+==744445== Cachegrind, a high-precision tracing profiler
+==744445== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==744445== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==744445== Command: ./bin/tc_omp_binary_cg graphs/ca-CondMat.txt 8 --single
+==744445== 
+--744445-- warning: L3 cache found, using its data for the LL simulation.
+--744445-- warning: specified LL cache: line_size 64  assoc 11  total_size 37,486,592
+--744445-- warning: simulated LL cache: line_size 64  assoc 18  total_size 37,748,736
+==========================================================
+  Triangle Counting  -  OpenMP + BINARY SEARCH (chunk=64)
+  Graph: graphs/ca-CondMat.txt   max_threads: 8   runs: 1
+==========================================================
+[preprocess]  n=23133     m=186878      nnz(L)=93439     
+[preprocess]  load=3.582708s  rank=0.010356s  build=0.090938s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         173361        0.906955    0.906955    0.906955    0.906955    1.000x (eff 12.5%)
+[raw]  t=8  runs=0.906955
+==744445== 
+==744445== I refs:        759,082,277
+==744445== I1  misses:          3,845
+==744445== LLi misses:          2,395
+==744445== I1  miss rate:        0.00%
+==744445== LLi miss rate:        0.00%
+==744445== 
+==744445== D refs:        260,733,473  (169,230,985 rd   + 91,502,488 wr)
+==744445== D1  misses:      2,757,292  (  1,913,838 rd   +    843,454 wr)
+==744445== LLd misses:        107,943  (      2,179 rd   +    105,764 wr)
+==744445== D1  miss rate:         1.1% (        1.1%     +        0.9%  )
+==744445== LLd miss rate:         0.0% (        0.0%     +        0.1%  )
+==744445== 
+==744445== LL refs:         2,761,137  (  1,917,683 rd   +    843,454 wr)
+==744445== LL misses:         110,338  (      4,574 rd   +    105,764 wr)
+==744445== LL miss rate:          0.0% (        0.0%     +        0.1%  )
+==744445== 
+==744445== Branches:      161,284,106  (152,445,477 cond +  8,838,629 ind)
+==744445== Mispredicts:     8,634,516  (  8,633,575 cond +        941 ind)
+==744445== Mispred rate:          5.4% (        5.7%     +        0.0%   )
+=== Cachegrind two-pointer (graphs/com-dblp.ungraph.txt, p=8, 1 run) ===
+==744454== Cachegrind, a high-precision tracing profiler
+==744454== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==744454== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==744454== Command: ./bin/tc_omp_dynamic_cg graphs/com-dblp.ungraph.txt 8 --single
+==744454== 
+--744454-- warning: L3 cache found, using its data for the LL simulation.
+--744454-- warning: specified LL cache: line_size 64  assoc 11  total_size 37,486,592
+--744454-- warning: simulated LL cache: line_size 64  assoc 18  total_size 37,748,736
+==744454== brk segment overflow in thread #1: can't grow to 0x4860000
+==744454== (see section Limitations in user manual)
+==744454== NOTE: further instances of this message will not be shown
+==================================================
+  Triangle Counting  -  OpenMP dynamic (chunk=64)
+  Graph: graphs/com-dblp.ungraph.txt   max_threads: 8   runs: 1
+==================================================
+[preprocess]  n=317080    m=2099732     nnz(L)=1049866   
+[preprocess]  load=22.221643s  rank=0.102865s  build=1.015635s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         2224385       1.655726    1.655726    1.655726    1.655726    1.000x (eff 12.5%)
+[raw]  t=8  runs=1.655726
+==744454== 
+==744454== I refs:        4,529,397,996
+==744454== I1  misses:            3,898
+==744454== LLi misses:            2,412
+==744454== I1  miss rate:          0.00%
+==744454== LLi miss rate:          0.00%
+==744454== 
+==744454== D refs:        1,542,796,494  (1,002,761,232 rd   + 540,035,262 wr)
+==744454== D1  misses:       29,169,853  (   23,113,878 rd   +   6,055,975 wr)
+==744454== LLd misses:          547,933  (        2,195 rd   +     545,738 wr)
+==744454== D1  miss rate:           1.9% (          2.3%     +         1.1%  )
+==744454== LLd miss rate:           0.0% (          0.0%     +         0.1%  )
+==744454== 
+==744454== LL refs:          29,173,751  (   23,117,776 rd   +   6,055,975 wr)
+==744454== LL misses:           550,345  (        4,607 rd   +     545,738 wr)
+==744454== LL miss rate:            0.0% (          0.0%     +         0.1%  )
+==744454== 
+==744454== Branches:        890,082,525  (  832,643,093 cond +  57,439,432 ind)
+==744454== Mispredicts:      54,828,313  (   54,827,369 cond +         944 ind)
+==744454== Mispred rate:            6.2% (          6.6%     +         0.0%   )
+=== Cachegrind binary-search (graphs/com-dblp.ungraph.txt, p=8, 1 run) ===
+==744465== Cachegrind, a high-precision tracing profiler
+==744465== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
+==744465== Using Valgrind-3.26.0 and LibVEX; rerun with -h for copyright info
+==744465== Command: ./bin/tc_omp_binary_cg graphs/com-dblp.ungraph.txt 8 --single
+==744465== 
+--744465-- warning: L3 cache found, using its data for the LL simulation.
+--744465-- warning: specified LL cache: line_size 64  assoc 11  total_size 37,486,592
+--744465-- warning: simulated LL cache: line_size 64  assoc 18  total_size 37,748,736
+==744465== brk segment overflow in thread #1: can't grow to 0x4860000
+==744465== (see section Limitations in user manual)
+==744465== NOTE: further instances of this message will not be shown
+==========================================================
+  Triangle Counting  -  OpenMP + BINARY SEARCH (chunk=64)
+  Graph: graphs/com-dblp.ungraph.txt   max_threads: 8   runs: 1
+==========================================================
+[preprocess]  n=317080    m=2099732     nnz(L)=1049866   
+[preprocess]  load=21.921901s  rank=0.102350s  build=1.014424s
+
+Threads   Triangles     Min(s)      Median(s)   P90(s)      Max(s)      Speedup(med)
+-------   ----------    ------      ---------   ------      ------      ------------
+8         2224385       2.427376    2.427376    2.427376    2.427376    1.000x (eff 12.5%)
+[raw]  t=8  runs=2.427376
+==744465== 
+==744465== I refs:        4,822,338,946
+==744465== I1  misses:            3,905
+==744465== LLi misses:            2,416
+==744465== I1  miss rate:          0.00%
+==744465== LLi miss rate:          0.00%
+==744465== 
+==744465== D refs:        1,561,472,416  (1,020,766,816 rd   + 540,705,600 wr)
+==744465== D1  misses:       29,167,292  (   23,111,305 rd   +   6,055,987 wr)
+==744465== LLd misses:          547,932  (        2,194 rd   +     545,738 wr)
+==744465== D1  miss rate:           1.9% (          2.3%     +         1.1%  )
+==744465== LLd miss rate:           0.0% (          0.0%     +         0.1%  )
+==744465== 
+==744465== LL refs:          29,171,197  (   23,115,210 rd   +   6,055,987 wr)
+==744465== LL misses:           550,348  (        4,610 rd   +     545,738 wr)
+==744465== LL miss rate:            0.0% (          0.0%     +         0.1%  )
+==744465== 
+==744465== Branches:        981,295,577  (  923,856,145 cond +  57,439,432 ind)
+==744465== Mispredicts:      72,145,845  (   72,144,901 cond +         944 ind)
+==744465== Mispred rate:            7.4% (          7.8%     +         0.0%   )
+
+==================================================================
+B6: STREAM MEMORY BANDWIDTH BENCHMARK (p=8, close vs spread)
+==================================================================
+--- STREAM p=8 OMP_PROC_BIND=close ---
+STREAM Triad best_s=0.012491  BW=76.854 GB/s (1 GB=1e9 B)
+--- STREAM p=8 OMP_PROC_BIND=spread ---
+STREAM Triad best_s=0.008377  BW=114.593 GB/s (1 GB=1e9 B)
+
+==================================================================
+B7: SIMD AVX-512 PEAK FLOP/s MICROBENCHMARK (FMA, p=8)
+==================================================================
+threads=8  time=0.0552s  measured=370.85 GFLOP/s  (sink=32711963992.3)
+
+==================================================================
+RECOMPUTE METRICS, 95% CI, TABLES, AND FIGURES
+==================================================================
+Done -> results/graph_metadata.tsv
+graph	V	E	max_deg	avg_deg	density_pct	triangles	wedges	transitivity	nnz_L	max_deg_L	avg_deg_L	est_streamed_bytes
+K_500	500	124750	499	499.00	100.0000	20708500	62125500	1.0000	124750	499	249.50	249001000
+ca-AstroPh	18771	198050	504	21.10	0.1124	1351441	12749380	0.3180	198050	504	10.55	72001552
+ca-CondMat	23133	93439	279	8.08	0.0349	173361	1967650	0.2643	93439	279	4.04	12049388
+ca-HepTh	9875	25973	65	5.26	0.0533	28339	299356	0.2840	25973	65	2.63	1775036
+com-dblp.ungraph	317080	1049866	343	6.62	0.0021	2224385	21780889	0.3064	1049866	343	3.31	133461620
+facebook_combined	4039	88234	1045	43.69	1.0820	1612010	9314849	0.5192	88234	1045	21.85	49216348
+
+Exp   Variant              Graph                  p   n     Median(ms)  CI_lo(ms)  CI_hi(ms)  Width(ms)
+----------------------------------------------------------------------------------------------------
+exp0  tc_serial            K_500                  1     50      35.492     35.488     35.495      0.007
+exp0  tc_serial            ca-AstroPh             1     50      47.234     47.222     47.238      0.016
+exp0  tc_serial            ca-CondMat             1     50       7.854      7.849      7.856      0.007
+exp0  tc_serial            ca-HepTh               1     50       1.312      1.310      1.314      0.004
+exp0  tc_serial            com-dblp.ungraph       1     50      80.441     80.433     80.456      0.023
+exp0  tc_serial            facebook_combined      1     50      27.485     27.482     27.490      0.008
+exp1  tc_omp_dynamic       K_500                  1     50      21.939     21.936     21.942      0.006
+exp1  tc_omp_dynamic       K_500                  2     50      12.345     12.344     12.347      0.003
+exp1  tc_omp_dynamic       K_500                  4     50       7.813      7.812      7.814      0.002
+exp1  tc_omp_dynamic       K_500                  8     50       6.135      6.122      6.145      0.023
+exp1  tc_omp_dynamic       ca-AstroPh             1     50      43.248     43.243     43.253      0.010
+exp1  tc_omp_dynamic       ca-AstroPh             2     50      21.754     21.750     21.758      0.008
+exp1  tc_omp_dynamic       ca-AstroPh             4     50      13.767     13.753     13.777      0.024
+exp1  tc_omp_dynamic       ca-AstroPh             8     50      10.237     10.224     10.256      0.032
+exp1  tc_omp_dynamic       ca-CondMat             1     50       7.447      7.444      7.450      0.006
+exp1  tc_omp_dynamic       ca-CondMat             2     50       4.003      4.002      4.005      0.003
+exp1  tc_omp_dynamic       ca-CondMat             4     50       2.380      2.378      2.381      0.003
+exp1  tc_omp_dynamic       ca-CondMat             8     50       1.660      1.658      1.662      0.004
+exp1  tc_omp_dynamic       ca-HepTh               1     50       1.268      1.267      1.269      0.002
+exp1  tc_omp_dynamic       ca-HepTh               2     50       0.684      0.682      0.685      0.003
+exp1  tc_omp_dynamic       ca-HepTh               4     50       0.430      0.430      0.433      0.003
+exp1  tc_omp_dynamic       ca-HepTh               8     50       0.317      0.316      0.319      0.003
+exp1  tc_omp_dynamic       com-dblp.ungraph       1     50      76.517     76.510     76.525      0.015
+exp1  tc_omp_dynamic       com-dblp.ungraph       2     50      38.718     38.709     38.722      0.013
+exp1  tc_omp_dynamic       com-dblp.ungraph       4     50      20.248     20.245     20.253      0.008
+exp1  tc_omp_dynamic       com-dblp.ungraph       8     50      11.315     11.262     11.335      0.073
+exp1  tc_omp_dynamic       facebook_combined      1     50      24.476     24.469     24.482      0.013
+exp1  tc_omp_dynamic       facebook_combined      2     50      12.599     12.597     12.602      0.005
+exp1  tc_omp_dynamic       facebook_combined      4     50       8.328      8.325      8.331      0.006
+exp1  tc_omp_dynamic       facebook_combined      8     50       6.412      6.406      6.458      0.052
+exp2  dyn1                 K_500                  8     50       2.829      2.823      2.845      0.022
+exp2  dyn1                 ca-AstroPh             8     50       6.259      6.247      6.305      0.058
+exp2  dyn1                 ca-CondMat             8     50       1.899      1.895      1.915      0.020
+exp2  dyn1                 ca-HepTh               8     50       0.566      0.564      0.572      0.008
+exp2  dyn1                 com-dblp.ungraph       8     50      22.520     22.511     22.534      0.023
+exp2  dyn1                 facebook_combined      8     50       3.661      3.657      3.690      0.033
+exp2  dyn256               K_500                  8     50      18.960     18.955     18.967      0.012
+exp2  dyn256               ca-AstroPh             8     50      14.194     14.186     14.205      0.019
+exp2  dyn256               ca-CondMat             8     50       2.468      2.466      2.493      0.027
+exp2  dyn256               ca-HepTh               8     50       0.512      0.507      0.520      0.013
+exp2  dyn256               com-dblp.ungraph       8     50      14.018     13.989     14.039      0.050
+exp2  dyn256               facebook_combined      8     50      13.619     13.607     13.629      0.022
+exp2  dyn64                K_500                  8     50       6.138      6.121      6.146      0.025
+exp2  dyn64                ca-AstroPh             8     50      10.215     10.206     10.239      0.033
+exp2  dyn64                ca-CondMat             8     50       1.662      1.659      1.692      0.033
+exp2  dyn64                ca-HepTh               8     50       0.320      0.316      0.325      0.009
+exp2  dyn64                com-dblp.ungraph       8     50      11.292     11.265     11.303      0.038
+exp2  dyn64                facebook_combined      8     50       6.419      6.407      6.464      0.057
+exp2  static               K_500                  8     50      12.769     12.768     12.777      0.009
+exp2  static               ca-AstroPh             8     50      48.180     48.164     48.191      0.027
+exp2  static               ca-CondMat             8     50       7.893      7.888      7.897      0.009
+exp2  static               ca-HepTh               8     50       1.249      1.248      1.268      0.020
+exp2  static               com-dblp.ungraph       8     50      81.011     80.999     81.026      0.027
+exp2  static               facebook_combined      8     50      24.104     24.099     24.143      0.044
+exp3  binary_search        K_500                  8     50     110.544    110.455    110.623      0.168
+exp3  binary_search        ca-AstroPh             8     50      25.127     25.109     25.147      0.038
+exp3  binary_search        ca-CondMat             8     50       3.258      3.252      3.262      0.010
+exp3  binary_search        ca-HepTh               8     50       0.514      0.508      0.519      0.011
+exp3  binary_search        com-dblp.ungraph       8     50      20.193     20.155     20.217      0.062
+exp3  binary_search        facebook_combined      8     50      19.938     19.911     19.961      0.050
+exp3  two_pointer          K_500                  8     50       6.141      6.134      6.145      0.011
+exp3  two_pointer          ca-AstroPh             8     50      10.232     10.209     10.242      0.033
+exp3  two_pointer          ca-CondMat             8     50       1.661      1.658      1.663      0.005
+exp3  two_pointer          ca-HepTh               8     50       0.322      0.316      0.324      0.008
+exp3  two_pointer          com-dblp.ungraph       8     50      11.291     11.264     11.306      0.042
+exp3  two_pointer          facebook_combined      8     50       6.407      6.404      6.438      0.034
+exp4  tc_omp_dynamic       K_500                  8     50       6.211      6.155      6.253      0.098
+exp4  tc_omp_dynamic       K_500                  8     50       5.978      5.969      6.019      0.050
+exp4  tc_omp_dynamic       ca-AstroPh             8     50      10.218     10.205     10.234      0.029
+exp4  tc_omp_dynamic       ca-AstroPh             8     50       9.931      9.924      9.946      0.022
+exp4  tc_omp_dynamic       ca-CondMat             8     50       1.660      1.658      1.662      0.004
+exp4  tc_omp_dynamic       ca-CondMat             8     50       1.667      1.666      1.668      0.002
+exp4  tc_omp_dynamic       ca-HepTh               8     50       0.320      0.316      0.324      0.008
+exp4  tc_omp_dynamic       ca-HepTh               8     50       0.321      0.320      0.323      0.003
+exp4  tc_omp_dynamic       com-dblp.ungraph       8     50      11.294     11.256     11.304      0.048
+exp4  tc_omp_dynamic       com-dblp.ungraph       8     50      11.148     11.138     11.182      0.044
+exp4  tc_omp_dynamic       facebook_combined      8     50       6.422      6.404      6.459      0.055
+exp4  tc_omp_dynamic       facebook_combined      8     50       6.224      6.222      6.405      0.183
+
+Wrote results/ci_summary.tsv
+
+Note: with n=10 runs, CI ranks are [3,8] — indicative only.
+Increase to 30-100 runs to narrow the CI substantially.
+Wrote results/table_scaling.tsv
+Wrote results/table_scaling.tex
+
+Note: CI uses rank formula lo=floor(n/2-0.98√n), hi=ceil(n/2+1+0.98√n).
+With n=10: ranks [3,8]. Increase to 30-100 runs for a narrow CI.
+  wrote results/summary_metrics.tsv
+  wrote results/figures/fig1_runtime_scaling.png
+  wrote results/figures/fig2_speedup.png
+  wrote results/figures/fig3_scheduling.png
+  wrote results/figures/fig4_intersection.png
+  wrote results/figures/fig5_affinity.png
+  wrote results/figures/fig6_preprocessing.png
+  wrote results/figures/fig_roofline.png
+
+All figures written to results/figures.pdf and results/figures/
+Wrote results/figures/fig_roofline.png and results/figures/fig_roofline.pdf
+Wrote results/figures/fig2_speedup.png  and  results/figures/fig2_speedup.pdf
+Wrote results/figures/fig3_scheduling.png  and  results/figures/fig3_scheduling.pdf
+Wrote results/figures/fig4_intersection.png  and  results/figures/fig4_intersection.pdf
+ALL EXTRA EXPERIMENTS COMPLETED!

@@ -1,110 +1,73 @@
 === HOSTNAME & DATE ===
-hpc3-c12-n30.unitn.it
-2026-11-28T11:46:29+01:00
+hpc3-c11-n24.unitn.it
+2026-12-01T10:09:42+01:00
 
-=== OS & KERNEL ===
-Linux hpc3-c12-n30.unitn.it 5.14.0-687.49.1.el9_8.x86_64 #1 SMP PREEMPT_DYNAMIC Thu Sep 17 15:51:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
-NAME="Rocky Linux"
-VERSION="9.8 (Blue Onyx)"
-RELEASE_TYPE="stable"
-ID="rocky"
-ID_LIKE="rhel centos fedora"
-VERSION_ID="9.8"
-PLATFORM_ID="platform:el9"
-PRETTY_NAME="Rocky Linux 9.8 (Blue Onyx)"
-ANSI_COLOR="0;32"
-LOGO="fedora-logo-icon"
-CPE_NAME="cpe:/o:rocky:rocky:9::baseos"
-HOME_URL="https://rockylinux.org/"
-VENDOR_NAME="RESF"
-VENDOR_URL="https://resf.org/"
-BUG_REPORT_URL="https://bugs.rockylinux.org/"
-SUPPORT_END="2032-05-31"
-ROCKY_SUPPORT_PRODUCT="Rocky-Linux-9"
-ROCKY_SUPPORT_PRODUCT_VERSION="9.8"
-REDHAT_SUPPORT_PRODUCT="Rocky Linux"
-REDHAT_SUPPORT_PRODUCT_VERSION="9.8"
-
-=== CPU & CACHES (lscpu) ===
-Architecture:                            x86_64
-CPU op-mode(s):                          32-bit, 64-bit
-Address sizes:                           46 bits physical, 48 bits virtual
-Byte Order:                              Little Endian
+=== CPU & NUMA TOPOLOGY ===
 CPU(s):                                  96
 On-line CPU(s) list:                     0-95
-Vendor ID:                               GenuineIntel
 Model name:                              Intel(R) Xeon(R) Gold 6252N CPU @ 2.30GHz
-CPU family:                              6
-Model:                                   85
 Thread(s) per core:                      1
 Core(s) per socket:                      24
 Socket(s):                               4
-Stepping:                                7
-BogoMIPS:                                4600.00
-Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cdp_l3 intel_ppin ssbd mba ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 avx2 smep bmi2 erms invpcid cqm mpx rdt_a avx512f avx512dq rdseed adx smap clflushopt clwb intel_pt avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts pku ospke avx512_vnni md_clear flush_l1d arch_capabilities
-L1d cache:                               3 MiB (96 instances)
-L1i cache:                               3 MiB (96 instances)
-L2 cache:                                96 MiB (96 instances)
-L3 cache:                                143 MiB (4 instances)
 NUMA node(s):                            4
-NUMA node0 CPU(s):                       0,4,8,12,16,20,24,28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92
-NUMA node1 CPU(s):                       1,5,9,13,17,21,25,29,33,37,41,45,49,53,57,61,65,69,73,77,81,85,89,93
-NUMA node2 CPU(s):                       2,6,10,14,18,22,26,30,34,38,42,46,50,54,58,62,66,70,74,78,82,86,90,94
-NUMA node3 CPU(s):                       3,7,11,15,19,23,27,31,35,39,43,47,51,55,59,63,67,71,75,79,83,87,91,95
-Vulnerability Gather data sampling:      Mitigation; Microcode
-Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
-Vulnerability Itlb multihit:             KVM: Mitigation: VMX unsupported
-Vulnerability L1tf:                      Not affected
-Vulnerability Mds:                       Not affected
-Vulnerability Meltdown:                  Not affected
-Vulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT disabled
-Vulnerability Old microcode:             Not affected
-Vulnerability Reg file data sampling:    Not affected
-Vulnerability Retbleed:                  Mitigation; Enhanced IBRS
-Vulnerability Spec rstack overflow:      Not affected
-Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
-Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
-Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop
-Vulnerability Srbds:                     Not affected
-Vulnerability Tsa:                       Not affected
-Vulnerability Tsx async abort:           Mitigation; TSX disabled
-Vulnerability Vmscape:                   Mitigation; IBPB before exit to userspace
-
-=== MEMORY ===
-               total        used        free      shared  buff/cache   available
-Mem:           1.1Ti        11Gi       702Gi       2.2Gi       426Gi       1.1Ti
-Swap:          8.0Gi       1.9Gi       6.1Gi
-
-=== NUMA & PBS CPUSET ===
+NUMA node0 CPU(s):                       0-23
+NUMA node1 CPU(s):                       24-47
+NUMA node2 CPU(s):                       48-71
+NUMA node3 CPU(s):                       72-95
 available: 4 nodes (0-3)
-node 0 cpus: 0 4 8 12 16 20 24 28 32 36 40 44 48 52 56 60 64 68 72 76 80 84 88 92
-node 0 size: 288918 MB
-node 0 free: 153500 MB
-node 1 cpus: 1 5 9 13 17 21 25 29 33 37 41 45 49 53 57 61 65 69 73 77 81 85 89 93
-node 1 size: 290252 MB
-node 1 free: 250645 MB
-node 2 cpus: 2 6 10 14 18 22 26 30 34 38 42 46 50 54 58 62 66 70 74 78 82 86 90 94
-node 2 size: 290297 MB
-node 2 free: 157904 MB
-node 3 cpus: 3 7 11 15 19 23 27 31 35 39 43 47 51 55 59 63 67 71 75 79 83 87 91 95
-node 3 size: 290293 MB
-node 3 free: 157352 MB
+node 0 cpus: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+node 0 size: 192555 MB
+node 0 free: 25024 MB
+node 1 cpus: 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47
+node 1 size: 193529 MB
+node 1 free: 4239 MB
+node 2 cpus: 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71
+node 2 size: 193529 MB
+node 2 free: 27581 MB
+node 3 cpus: 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95
+node 3 size: 193525 MB
+node 3 free: 25739 MB
 node distances:
 node     0    1    2    3 
    0:   10   21   21   21 
    1:   21   10   21   21 
    2:   21   21   10   21 
    3:   21   21   21   10 
-Cpus_allowed_list:	0,4,8,12,16,20,24,28
+Cpus_allowed_list:	32-63
 Mems_allowed_list:	0-3
+node0: 0-23
+node1: 24-47
+node2: 48-71
+node3: 72-95
 
 === COMPILER & FLAGS ===
 gcc (GCC) 13.3.0
-Copyright (C) 2023 Free Software Foundation, Inc.
-This is free software; see the source for copying conditions.  There is NO
-warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+CFLAGS=-O3 -std=c11 -Wall -Wextra -march=native -fopenmp -lm
 
-CFLAGS: -O3 -std=c11 -Wall -Wextra -march=native -fopenmp -lm
+=== OMP ENV ===
+OMP_NUM_THREADS=32
+
+=== CPU FREQUENCY / TURBO (B8) ===
+analyzing CPU 54:
+  no or unknown cpufreq driver is active on this CPU
+  CPUs which run at the same hardware frequency: Not Available
+  CPUs which need to have their frequency coordinated by software: Not Available
+  maximum transition latency:  Cannot determine or is not supported.
+Not Available
+  available cpufreq governors: Not Available
+  Unable to determine current policy
+  current CPU frequency:  Unable to call to kernel
+  boost state support:
+    Supported: yes
+    Active: yes
+cpu MHz		: 2599.992
+cpu MHz		: 2600.002
+cpu MHz		: 2599.993
+cpu MHz		: 2600.009
+cpu MHz		: 2600.004
+cpu MHz		: 2600.000
+cpu MHz		: 2599.993
+cpu MHz		: 2599.998
 
 === GIT REVISION ===
-99ecb667e1527f0c69da29ff617c48cbbec2b108
+not a git repo

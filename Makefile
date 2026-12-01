@@ -3,7 +3,8 @@
 # ─────────────────────────────────────────────────────────────────────────────
 
 CC      = gcc
-CFLAGS  = -O3 -std=c11 -Wall -Wextra -march=native
+RUNS   ?= 10
+CFLAGS  = -O3 -std=c11 -Wall -Wextra -march=native -DBENCH_RUNS=$(RUNS)
 LDFLAGS = -lm
 OMPFLAG = -fopenmp
 SRCDIR  = src
@@ -16,7 +17,7 @@ TARGETS = $(BINDIR)/tc_serial \
           $(BINDIR)/tc_omp_static \
           $(BINDIR)/tc_omp_binary
 
-.PHONY: all clean verify
+.PHONY: all clean verify serial_ompflag
 
 all: $(BINDIR) $(TARGETS)
 
@@ -26,6 +27,10 @@ $(BINDIR):
 # Version 1: pure serial baseline (compiled without -fopenmp)
 $(BINDIR)/tc_serial: $(SRCDIR)/tc_serial.c $(SRCDIR)/tc_common.h
 	$(CC) $(CFLAGS) $< -o $@ $(LDFLAGS)
+
+# Diagnostic (B4): serial code compiled WITH -fopenmp (no pragmas) to isolate codegen vs binding
+serial_ompflag: $(BINDIR)
+	$(CC) $(CFLAGS) $(OMPFLAG) $(SRCDIR)/tc_serial.c -o $(BINDIR)/tc_serial_ompflag $(LDFLAGS)
 
 # Version 2: OpenMP dynamic, chunk=64 (default)
 $(BINDIR)/tc_omp_dynamic: $(SRCDIR)/tc_omp_dynamic.c $(SRCDIR)/tc_common.h

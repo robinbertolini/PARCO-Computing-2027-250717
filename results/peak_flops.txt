@@ -1,0 +1,1 @@
+threads=8  time=0.0552s  measured=370.85 GFLOP/s  (sink=32711963992.3)

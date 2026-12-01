@@ -304,7 +304,7 @@ def fig_intersection(pdf):
         ax2.annotate(f"{r:.2f}×", (xi, r), textcoords="offset points",
                      xytext=(0, 5), ha="center", fontsize=8.5)
 
-    fig.suptitle("Figure 4 — Two-pointer vs binary-search intersection (same Cohen ordering, CSR, dynamic-64)",
+    fig.suptitle("Figure 4 — Two-pointer vs. binary-search intersection at p=8 (dynamic, chunk=64)",
                  fontsize=10.5)
     save(pdf, fig, "fig4_intersection")
 
@@ -402,6 +402,41 @@ def fig_preprocessing(pdf):
     save(pdf, fig, "fig6_preprocessing")
 
 
+# ── FIG 7: Quantitative Roofline Model (Xeon Gold 6252N) ──────────────────
+def fig_roofline(pdf):
+    summary = load(f"{RESULTS}/summary_metrics.tsv")
+    if not summary:
+        return
+    peak_avx512 = 1766.4
+    peak_avx2   = 883.2
+    peak_bw     = 140.8
+    ai = np.logspace(-2, 2, 300)
+
+    fig, ax = plt.subplots(figsize=(7.2, 4.2), constrained_layout=True)
+    ax.loglog(ai, np.minimum(peak_avx512, peak_bw * ai), "-", color="black", lw=2.0,
+              label=f"AVX-512 Roof ({peak_avx512:.1f} GFLOP/s, {peak_bw:.1f} GB/s)")
+    ax.loglog(ai, np.minimum(peak_avx2, peak_bw * ai), "--", color="gray", lw=1.3,
+              label=f"AVX2 Roof ({peak_avx2:.1f} GFLOP/s)")
+    ax.axvline(peak_avx512 / peak_bw, color="black", ls=":", lw=0.9, alpha=0.6)
+    ax.axvspan(0.25, 0.50, color="#E69F00", alpha=0.14, label="Kernel AI (0.25–0.50 int ops/B)")
+
+    ai_mid = 0.35
+    xs = np.linspace(0.27, 0.46, len(summary))
+    for k, r in enumerate(summary):
+        bw8 = float(r["bw_eff_8t_GBs"])
+        gname = r["graph"].replace(".ungraph", "")
+        ax.loglog(xs[k], ai_mid * bw8, "o", color=COLORS[k % len(COLORS)], ms=6,
+                  mec="black", mew=0.5, label=f"{gname} ({bw8:.2f} GB/s)")
+
+    ax.set_xlim(0.01, 100)
+    ax.set_ylim(0.2, 4000)
+    ax.set_xlabel(r"Operational Intensity (ops/byte, $1\,\mathrm{GB}=10^9\,\mathrm{B}$)")
+    ax.set_ylabel("Rate (GOps/s or GFLOP/s)")
+    ax.set_title("Figure 7 — Roofline Model (Intel Xeon Gold 6252N, 1 socket, p=8)")
+    ax.legend(loc="lower right", fontsize=7.5, frameon=True)
+    save(pdf, fig, "fig_roofline")
+
+
 # ── Derived summary metrics table (COST, effective BW, speedups) ──────────
 def write_summary_metrics():
     base = {r["graph"]: r for r in load(f"{RESULTS}/exp0_baseline.tsv")}
@@ -449,6 +484,7 @@ def write_summary_metrics():
 
 def main():
     out = f"{RESULTS}/figures.pdf"
+    write_summary_metrics()
     with PdfPages(out) as pdf:
         fig_runtime(pdf)
         fig_speedup(pdf)
@@ -456,13 +492,13 @@ def main():
         fig_intersection(pdf)
         fig_affinity(pdf)
         fig_preprocessing(pdf)
+        fig_roofline(pdf)
 
         d = pdf.infodict()
         d["Title"]   = "Deliverable 1 — Parallel Triangle Counting: results"
         d["Author"]  = "Robin Bertolini"
-        d["Subject"] = "Baseline, strong scaling, scheduling, intersection, affinity, preprocessing"
+        d["Subject"] = "Baseline, strong scaling, scheduling, intersection, affinity, preprocessing, roofline"
 
-    write_summary_metrics()
     print(f"\nAll figures written to {out} and {FIGDIR}/")
 
 

@@ -1,11 +1,11 @@
 rm -rf bin
 mkdir -p bin
-gcc -O3 -std=c11 -Wall -Wextra -march=native src/tc_serial.c -o bin/tc_serial -lm
-gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_dynamic.c -o bin/tc_omp_dynamic -lm
-gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp -DOMP_CHUNK=1 src/tc_omp_dynamic.c -o bin/tc_omp_dyn1 -lm
-gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp -DOMP_CHUNK=256 src/tc_omp_dynamic.c -o bin/tc_omp_dyn256 -lm
-gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_static.c -o bin/tc_omp_static -lm
-gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_binary.c -o bin/tc_omp_binary -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -DBENCH_RUNS=10 src/tc_serial.c -o bin/tc_serial -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -DBENCH_RUNS=10 -fopenmp src/tc_omp_dynamic.c -o bin/tc_omp_dynamic -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -DBENCH_RUNS=10 -fopenmp -DOMP_CHUNK=1 src/tc_omp_dynamic.c -o bin/tc_omp_dyn1 -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -DBENCH_RUNS=10 -fopenmp -DOMP_CHUNK=256 src/tc_omp_dynamic.c -o bin/tc_omp_dyn256 -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -DBENCH_RUNS=10 -fopenmp src/tc_omp_static.c -o bin/tc_omp_static -lm
+gcc -O3 -std=c11 -Wall -Wextra -march=native -DBENCH_RUNS=10 -fopenmp src/tc_omp_binary.c -o bin/tc_omp_binary -lm
   K3                        tc_serial            t=1   expected=     1  got=         1  OK
   K3                        tc_omp_dynamic       t=1   expected=     1  got=         1  OK
   K3                        tc_omp_dynamic       t=2   expected=     1  got=         1  OK
@@ -156,110 +156,110 @@ gcc -O3 -std=c11 -Wall -Wextra -march=native -fopenmp src/tc_omp_binary.c -o bin
 
 ALL TINY TESTS PASSED (results/tiny_validation.tsv)
 === ca-AstroPh (serial) ===
-  preproc=0.258126s (load=0.245466 rank=0.000618 build=0.012042) | tri=1351441 | med=0.047050s p90=0.047095s
+  preproc=0.224521s (load=0.211293 rank=0.000648 build=0.012580) | tri=1351441 | med=0.051402s p90=0.051417s
 === ca-CondMat (serial) ===
-  preproc=0.117865s (load=0.113064 rank=0.000317 build=0.004484) | tri=173361 | med=0.007813s p90=0.007821s
+  preproc=0.102485s (load=0.097249 rank=0.000340 build=0.004896) | tri=173361 | med=0.008539s p90=0.008546s
 === ca-HepTh (serial) ===
-  preproc=0.056880s (load=0.055633 rank=0.000101 build=0.001146) | tri=28339 | med=0.001308s p90=0.001309s
+  preproc=0.027395s (load=0.026040 rank=0.000109 build=0.001246) | tri=28339 | med=0.001431s p90=0.001446s
 === com-dblp.ungraph (serial) ===
-  preproc=0.693203s (load=0.641015 rank=0.003592 build=0.048596) | tri=2224385 | med=0.080015s p90=0.080097s
+  preproc=0.688634s (load=0.633934 rank=0.003750 build=0.050950) | tri=2224385 | med=0.086875s p90=0.086927s
 === facebook_combined (serial) ===
-  preproc=0.071443s (load=0.065720 rank=0.000260 build=0.005463) | tri=1612010 | med=0.027284s p90=0.027368s
+  preproc=0.045487s (load=0.039301 rank=0.000279 build=0.005907) | tri=1612010 | med=0.029820s p90=0.029827s
 === K_500 (serial) ===
-  preproc=0.112630s (load=0.109519 rank=0.000381 build=0.002730) | tri=20708500 | med=0.035452s p90=0.035529s
+  preproc=0.049245s (load=0.045858 rank=0.000410 build=0.002977) | tri=20708500 | med=0.038722s p90=0.038730s
 Done -> results/exp0_baseline.tsv
 === ca-AstroPh ===
-  t=1  tri=1351441    min=0.039547 med=0.039580 p90=0.039600 S_p1=1.0000x (100.0%) S_ser=1.1887x
-  t=2  tri=1351441    min=0.019891 med=0.019944 p90=0.020252 S_p1=1.9846x (99.2%) S_ser=2.3591x
-  t=4  tri=1351441    min=0.013279 med=0.013339 p90=0.013472 S_p1=2.9672x (74.2%) S_ser=3.5273x
-  t=8  tri=1351441    min=0.010160 med=0.010189 p90=0.010217 S_p1=3.8846x (48.6%) S_ser=4.6177x
+  t=1  tri=1351441    min=0.043231 med=0.043246 p90=0.043256 S_p1=1.0000x (100.0%) S_ser=1.1886x
+  t=2  tri=1351441    min=0.021741 med=0.021753 p90=0.021767 S_p1=1.9880x (99.4%) S_ser=2.3630x
+  t=4  tri=1351441    min=0.013703 med=0.013752 p90=0.013761 S_p1=3.1447x (78.6%) S_ser=3.7378x
+  t=8  tri=1351441    min=0.010196 med=0.010276 p90=0.010299 S_p1=4.2084x (52.6%) S_ser=5.0021x
 
 === ca-CondMat ===
-  t=1  tri=173361     min=0.006818 med=0.006826 p90=0.006834 S_p1=1.0000x (100.0%) S_ser=1.1446x
-  t=2  tri=173361     min=0.003665 med=0.003674 p90=0.004353 S_p1=1.8579x (92.9%) S_ser=2.1266x
-  t=4  tri=173361     min=0.002303 med=0.002519 p90=0.004809 S_p1=2.7098x (67.7%) S_ser=3.1016x
-  t=8  tri=173361     min=0.001657 med=0.002133 p90=0.002740 S_p1=3.2002x (40.0%) S_ser=3.6629x
+  t=1  tri=173361     min=0.007448 med=0.007456 p90=0.007463 S_p1=1.0000x (100.0%) S_ser=1.1453x
+  t=2  tri=173361     min=0.004004 med=0.004007 p90=0.004013 S_p1=1.8607x (93.0%) S_ser=2.1310x
+  t=4  tri=173361     min=0.002378 med=0.002382 p90=0.002385 S_p1=3.1301x (78.3%) S_ser=3.5848x
+  t=8  tri=173361     min=0.001658 med=0.001698 p90=0.001719 S_p1=4.3910x (54.9%) S_ser=5.0289x
 
 === ca-HepTh ===
-  t=1  tri=28339      min=0.001160 med=0.001163 p90=0.001171 S_p1=1.0000x (100.0%) S_ser=1.1247x
-  t=2  tri=28339      min=0.000757 med=0.001416 p90=0.001433 S_p1=0.8213x (41.1%) S_ser=0.9237x
-  t=4  tri=28339      min=0.000617 med=0.000685 p90=0.001118 S_p1=1.6978x (42.4%) S_ser=1.9095x
-  t=8  tri=28339      min=0.000443 med=0.000607 p90=0.000631 S_p1=1.9160x (23.9%) S_ser=2.1549x
+  t=1  tri=28339      min=0.001267 med=0.001273 p90=0.001276 S_p1=1.0000x (100.0%) S_ser=1.1241x
+  t=2  tri=28339      min=0.000678 med=0.000685 p90=0.000688 S_p1=1.8584x (92.9%) S_ser=2.0891x
+  t=4  tri=28339      min=0.000429 med=0.000433 p90=0.000436 S_p1=2.9400x (73.5%) S_ser=3.3048x
+  t=8  tri=28339      min=0.000314 med=0.000325 p90=0.000334 S_p1=3.9169x (49.0%) S_ser=4.4031x
 
 === com-dblp.ungraph ===
-  t=1  tri=2224385    min=0.070844 med=0.070895 p90=0.070908 S_p1=1.0000x (100.0%) S_ser=1.1286x
-  t=2  tri=2224385    min=0.035955 med=0.036027 p90=0.036420 S_p1=1.9678x (98.4%) S_ser=2.2210x
-  t=4  tri=2224385    min=0.019749 med=0.019762 p90=0.019831 S_p1=3.5874x (89.7%) S_ser=4.0489x
-  t=8  tri=2224385    min=0.011227 med=0.011238 p90=0.011254 S_p1=6.3085x (78.9%) S_ser=7.1200x
+  t=1  tri=2224385    min=0.076570 med=0.076619 p90=0.076667 S_p1=1.0000x (100.0%) S_ser=1.1339x
+  t=2  tri=2224385    min=0.038719 med=0.038756 p90=0.038763 S_p1=1.9770x (98.9%) S_ser=2.2416x
+  t=4  tri=2224385    min=0.020257 med=0.020268 p90=0.020277 S_p1=3.7803x (94.5%) S_ser=4.2863x
+  t=8  tri=2224385    min=0.011265 med=0.011286 p90=0.011316 S_p1=6.7889x (84.9%) S_ser=7.6976x
 
 === facebook_combined ===
-  t=1  tri=1612010    min=0.022387 med=0.022409 p90=0.022574 S_p1=1.0000x (100.0%) S_ser=1.2175x
-  t=2  tri=1612010    min=0.011528 med=0.011540 p90=0.011627 S_p1=1.9419x (97.1%) S_ser=2.3643x
-  t=4  tri=1612010    min=0.008073 med=0.008077 p90=0.008139 S_p1=2.7744x (69.4%) S_ser=3.3780x
-  t=8  tri=1612010    min=0.006389 med=0.006394 p90=0.006856 S_p1=3.5047x (43.8%) S_ser=4.2671x
+  t=1  tri=1612010    min=0.024450 med=0.024484 p90=0.024496 S_p1=1.0000x (100.0%) S_ser=1.2179x
+  t=2  tri=1612010    min=0.012593 med=0.012603 p90=0.012612 S_p1=1.9427x (97.1%) S_ser=2.3661x
+  t=4  tri=1612010    min=0.008327 med=0.008338 p90=0.008341 S_p1=2.9364x (73.4%) S_ser=3.5764x
+  t=8  tri=1612010    min=0.006399 med=0.006414 p90=0.006472 S_p1=3.8173x (47.7%) S_ser=4.6492x
 
 === K_500 ===
-  t=1  tri=20708500   min=0.020077 med=0.020084 p90=0.020173 S_p1=1.0000x (100.0%) S_ser=1.7652x
-  t=2  tri=20708500   min=0.011298 med=0.011302 p90=0.011495 S_p1=1.7770x (88.8%) S_ser=3.1368x
-  t=4  tri=20708500   min=0.007569 med=0.007574 p90=0.007636 S_p1=2.6517x (66.3%) S_ser=4.6807x
-  t=8  tri=20708500   min=0.006106 med=0.006125 p90=0.007037 S_p1=3.2790x (41.0%) S_ser=5.7881x
+  t=1  tri=20708500   min=0.021939 med=0.021948 p90=0.021952 S_p1=1.0000x (100.0%) S_ser=1.7643x
+  t=2  tri=20708500   min=0.012343 med=0.012346 p90=0.012349 S_p1=1.7777x (88.9%) S_ser=3.1364x
+  t=4  tri=20708500   min=0.007811 med=0.007814 p90=0.007823 S_p1=2.8088x (70.2%) S_ser=4.9555x
+  t=8  tri=20708500   min=0.006114 med=0.006135 p90=0.006177 S_p1=3.5775x (44.7%) S_ser=6.3117x
 
 Done -> results/exp1_scaling.tsv
 === ca-AstroPh ===
-  static    tri=1351441     min=0.044871  med=0.045243  p90=0.045392
-  dyn1      tri=1351441     min=0.006242  med=0.006248  p90=0.006526
-  dyn64     tri=1351441     min=0.010157  med=0.010198  p90=0.010216
-  dyn256    tri=1351441     min=0.013849  med=0.014336  p90=0.016295
+  static    tri=1351441     min=0.048147  med=0.048170  p90=0.048243
+  dyn1      tri=1351441     min=0.006256  med=0.006263  p90=0.006352
+  dyn64     tri=1351441     min=0.010178  med=0.010229  p90=0.010299
+  dyn256    tri=1351441     min=0.014133  med=0.014170  p90=0.014239
 
 === ca-CondMat ===
-  static    tri=173361      min=0.007731  med=0.007748  p90=0.007822
-  dyn1      tri=173361      min=0.001879  med=0.001882  p90=0.003281
-  dyn64     tri=173361      min=0.001656  med=0.001763  p90=0.002932
-  dyn256    tri=173361      min=0.002460  med=0.002581  p90=0.004813
+  static    tri=173361      min=0.007896  med=0.007907  p90=0.008006
+  dyn1      tri=173361      min=0.001908  med=0.001939  p90=0.001948
+  dyn64     tri=173361      min=0.001661  med=0.001705  p90=0.001725
+  dyn256    tri=173361      min=0.002491  med=0.002520  p90=0.002534
 
 === ca-HepTh ===
-  static    tri=28339       min=0.001249  med=0.001793  p90=0.003186
-  dyn1      tri=28339       min=0.000668  med=0.001138  p90=0.001163
-  dyn64     tri=28339       min=0.000665  med=0.000703  p90=0.000916
-  dyn256    tri=28339       min=0.000509  med=0.001643  p90=0.001670
+  static    tri=28339       min=0.001251  med=0.001273  p90=0.001292
+  dyn1      tri=28339       min=0.000567  med=0.000584  p90=0.000591
+  dyn64     tri=28339       min=0.000315  med=0.000317  p90=0.000327
+  dyn256    tri=28339       min=0.000505  med=0.000514  p90=0.000528
 
 === com-dblp.ungraph ===
-  static    tri=2224385     min=0.076084  med=0.076204  p90=0.076504
-  dyn1      tri=2224385     min=0.022935  med=0.022971  p90=0.022988
-  dyn64     tri=2224385     min=0.011220  med=0.011238  p90=0.011256
-  dyn256    tri=2224385     min=0.013904  med=0.013958  p90=0.013985
+  static    tri=2224385     min=0.081076  med=0.081106  p90=0.081125
+  dyn1      tri=2224385     min=0.023192  med=0.023250  p90=0.023266
+  dyn64     tri=2224385     min=0.011225  med=0.011246  p90=0.011294
+  dyn256    tri=2224385     min=0.013919  med=0.013996  p90=0.014106
 
 === facebook_combined ===
-  static    tri=1612010     min=0.022891  med=0.023110  p90=0.023236
-  dyn1      tri=1612010     min=0.003639  med=0.003651  p90=0.005106
-  dyn64     tri=1612010     min=0.006383  med=0.006392  p90=0.006397
-  dyn256    tri=1612010     min=0.013241  med=0.013804  p90=0.016415
+  static    tri=1612010     min=0.024098  med=0.024151  p90=0.024235
+  dyn1      tri=1612010     min=0.003662  med=0.003704  p90=0.003727
+  dyn64     tri=1612010     min=0.006402  med=0.006435  p90=0.006582
+  dyn256    tri=1612010     min=0.013566  med=0.013637  p90=0.013687
 
 === K_500 ===
-  static    tri=20708500    min=0.012655  med=0.012682  p90=0.012707
-  dyn1      tri=20708500    min=0.002802  med=0.002805  p90=0.004660
-  dyn64     tri=20708500    min=0.006100  med=0.006134  p90=0.006153
-  dyn256    tri=20708500    min=0.018545  med=0.020760  p90=0.025199
+  static    tri=20708500    min=0.012770  med=0.012775  p90=0.012836
+  dyn1      tri=20708500    min=0.002807  med=0.002844  p90=0.002883
+  dyn64     tri=20708500    min=0.006111  med=0.006150  p90=0.006232
+  dyn256    tri=20708500    min=0.018944  med=0.018971  p90=0.019082
 
 Done -> results/exp2_scheduling.tsv
 graph                   ptr_med(s)  bin_med(s)     ratio
 ----------------------  ----------  ----------  --------
-ca-AstroPh                0.010184    0.025185     2.473
-ca-CondMat                0.001924    0.003238     1.683
-ca-HepTh                  0.000703    0.001080     1.536
-com-dblp.ungraph          0.011252    0.020002     1.778
-facebook_combined         0.006392    0.019551     3.059
-K_500                     0.006118    0.109805    17.948
+ca-AstroPh                0.010221    0.025070     2.453
+ca-CondMat                0.001692    0.003252     1.922
+ca-HepTh                  0.000317    0.000510     1.609
+com-dblp.ungraph          0.011289    0.020104     1.781
+facebook_combined         0.006418    0.019938     3.107
+K_500                     0.006171    0.110803    17.955
 
 Done -> results/exp3_intersection.tsv
 graph                    close_med  spread_med     ratio   triangles
 ----------------------  ----------  ----------  --------  ----------
-ca-AstroPh                0.010189    0.010190     1.000     1351441
-ca-CondMat                0.001731    0.001767     1.021      173361
-ca-HepTh                  0.000705    0.000702     0.996       28339
-com-dblp.ungraph          0.011244    0.011264     1.002     2224385
-facebook_combined         0.006393    0.006397     1.001     1612010
-K_500                     0.006125    0.006125     1.000    20708500
+ca-AstroPh                0.010234    0.010216     0.998     1351441
+ca-CondMat                0.001705    0.001697     0.995      173361
+ca-HepTh                  0.000323    0.000326     1.009       28339
+com-dblp.ungraph          0.011257    0.011323     1.006     2224385
+facebook_combined         0.006435    0.006462     1.004     1612010
+K_500                     0.006141    0.006169     1.005    20708500
 
 Done -> results/exp4_affinity.tsv
 [WARN] 'perf' not found; skipping hardware counter collection.
@@ -272,13 +272,8 @@ ca-HepTh	9875	25973	65	5.26	0.0533	28339	299356	0.2840	25973	65	2.63	1775036
 com-dblp.ungraph	317080	1049866	343	6.62	0.0021	2224385	21780889	0.3064	1049866	343	3.31	133461620
 facebook_combined	4039	88234	1045	43.69	1.0820	1612010	9314849	0.5192	88234	1045	21.85	49216348
 
+  wrote results/summary_metrics.tsv
   wrote results/figures/fig1_runtime_scaling.png
   wrote results/figures/fig2_speedup.png
   wrote results/figures/fig3_scheduling.png
-  wrote results/figures/fig4_intersection.png
-  wrote results/figures/fig5_affinity.png
-  wrote results/figures/fig6_preprocessing.png
-  wrote results/summary_metrics.tsv
-
-All figures written to results/figures.pdf and results/figures/
 Job completed successfully.

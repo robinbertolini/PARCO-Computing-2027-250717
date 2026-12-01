@@ -1,0 +1,25 @@
+#!/bin/bash
+#PBS -N tc_extra_exp
+#PBS -o tc_extra_exp.out
+#PBS -e tc_extra_exp.err
+#PBS -q shortCPUQ
+#PBS -l walltime=01:00:00
+#PBS -l select=1:ncpus=32:mem=32gb
+
+# Why select=1:ncpus=32 on hpc3 (24 cores/socket, 4 NUMA nodes)?
+# With ncpus=8, PBS packs all 8 cores onto NUMA node 0 (single socket).
+# Requesting 32 cores on 1 node guarantees the cpuset spans >= 2 NUMA nodes
+# (24 cores on socket 0 + >=8 cores on socket 1+), while still allowing
+# OpenMP shared-memory execution with OMP_NUM_THREADS=8:
+#   - OMP_PROC_BIND=close  -> all 8 threads on socket 0 (1 NUMA node)
+#   - OMP_PROC_BIND=spread -> threads distributed across all allocated sockets!
+# If shortCPUQ rejects ncpus=32, check `qstat -Qf shortCPUQ` or submit with:
+#   qsub -l select=4:ncpus=2:mem=4gb -l place=pack run_extra_experiments.pbs
+# or on a 96-core full node:
+#   qsub -l select=1:ncpus=96:mem=32gb run_extra_experiments.pbs
+
+cd "$PBS_O_WORKDIR"
+module load GCC/13.3.0
+mkdir -p results
+
+bash scripts/run_extra_b1_b6.sh

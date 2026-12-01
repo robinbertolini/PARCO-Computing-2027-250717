@@ -1,0 +1,28 @@
+# lscpu output:
+# CPU(s):                                  96
+# On-line CPU(s) list:                     0-95
+# Model name:                              Intel(R) Xeon(R) Gold 6252N CPU @ 2.30GHz
+# Thread(s) per core:                      1
+# Core(s) per socket:                      24
+# Socket(s):                               4
+# NUMA node(s):                            4
+# NUMA node0 CPU(s):                       0-23
+# NUMA node1 CPU(s):                       24-47
+# NUMA node2 CPU(s):                       48-71
+# NUMA node3 CPU(s):                       72-95
+# Cpus_allowed_list:	32-63
+# Mems_allowed_list:	0-3
+
+graph	policy	threads	triangles	min_s	median_s	p90_s	max_s
+ca-AstroPh	close	8	1351441	0.010169	0.010218	0.010288	0.010365
+ca-AstroPh	spread	8	1351441	0.009877	0.009931	0.010199	0.010240
+ca-CondMat	close	8	173361	0.001652	0.001660	0.001710	0.001727
+ca-CondMat	spread	8	173361	0.001614	0.001667	0.001675	0.001680
+ca-HepTh	close	8	28339	0.000314	0.000320	0.000341	0.000348
+ca-HepTh	spread	8	28339	0.000313	0.000321	0.000326	0.000366
+com-dblp.ungraph	close	8	2224385	0.011213	0.011294	0.011343	0.011368
+com-dblp.ungraph	spread	8	2224385	0.011087	0.011148	0.011277	0.011295
+facebook_combined	close	8	1612010	0.006395	0.006422	0.006474	0.006596
+facebook_combined	spread	8	1612010	0.006215	0.006224	0.006414	0.006527
+K_500	close	8	20708500	0.006114	0.006211	0.006318	0.006410
+K_500	spread	8	20708500	0.005939	0.005979	0.006148	0.006176

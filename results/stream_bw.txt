@@ -1,0 +1,4 @@
+--- STREAM p=8 OMP_PROC_BIND=close ---
+STREAM Triad best_s=0.012491  BW=76.854 GB/s (1 GB=1e9 B)
+--- STREAM p=8 OMP_PROC_BIND=spread ---
+STREAM Triad best_s=0.008377  BW=114.593 GB/s (1 GB=1e9 B)

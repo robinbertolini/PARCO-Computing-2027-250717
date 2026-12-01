@@ -1,0 +1,34 @@
+# B4 Serial vs OpenMP p=1 isolation test (all 50 runs)
+=== graphs/K_500.txt ===
+[1] tc_serial (no -fopenmp):
+[result]  triangles = 20708500
+[timing]  runs=50  min=0.035479s  median=0.035489s  p90=0.035508s  max=0.035959s
+[2] tc_serial_ompflag (-fopenmp, NO pragmas):
+[result]  triangles = 20708500
+[timing]  runs=50  min=0.035473s  median=0.035488s  p90=0.035498s  max=0.035579s
+[3] tc_omp_dynamic p=1 OMP_PROC_BIND=false:
+1         20708500      0.020106    0.020121    0.020134    0.020272    1.000x (eff 100.0%)
+[4] tc_omp_dynamic p=1 OMP_PROC_BIND=close:
+1         20708500      0.021931    0.021942    0.021949    0.022008    1.000x (eff 100.0%)
+=== graphs/com-dblp.ungraph.txt ===
+[1] tc_serial (no -fopenmp):
+[result]  triangles = 2224385
+[timing]  runs=50  min=0.080287s  median=0.080368s  p90=0.080413s  max=0.080867s
+[2] tc_serial_ompflag (-fopenmp, NO pragmas):
+[result]  triangles = 2224385
+[timing]  runs=50  min=0.080252s  median=0.080341s  p90=0.080409s  max=0.080783s
+[3] tc_omp_dynamic p=1 OMP_PROC_BIND=false:
+1         2224385       0.070415    0.070454    0.070500    0.070903    1.000x (eff 100.0%)
+[4] tc_omp_dynamic p=1 OMP_PROC_BIND=close:
+1         2224385       0.076355    0.076430    0.076468    0.076560    1.000x (eff 100.0%)
+=== graphs/ca-AstroPh.txt ===
+[1] tc_serial (no -fopenmp):
+[result]  triangles = 1351441
+[timing]  runs=50  min=0.047185s  median=0.047214s  p90=0.047244s  max=0.047678s
+[2] tc_serial_ompflag (-fopenmp, NO pragmas):
+[result]  triangles = 1351441
+[timing]  runs=50  min=0.047187s  median=0.047231s  p90=0.047264s  max=0.047409s
+[3] tc_omp_dynamic p=1 OMP_PROC_BIND=false:
+1         1351441       0.039626    0.039666    0.039692    0.039821    1.000x (eff 100.0%)
+[4] tc_omp_dynamic p=1 OMP_PROC_BIND=close:
+1         1351441       0.043246    0.043279    0.043306    0.043377    1.000x (eff 100.0%)

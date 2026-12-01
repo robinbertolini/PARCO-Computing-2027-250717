@@ -1,0 +1,22 @@
+=== Allocation cpuset check ===
+Cpus_allowed_list:	32-63
+Mems_allowed_list:	0-3
+=== Thread placement verification (OMP_DISPLAY_AFFINITY=TRUE, p=8) ===
+--- close ---
+level 1 thread 0x14c2ebf91500 affinity 32
+level 1 thread 0x14c2ebbff640 affinity 33
+level 1 thread 0x14c2eb9fe640 affinity 34
+level 1 thread 0x14c2eb7fd640 affinity 35
+level 1 thread 0x14c2eb5fc640 affinity 36
+level 1 thread 0x14c2eb3fb640 affinity 37
+level 1 thread 0x14c2eb1fa640 affinity 38
+level 1 thread 0x14c2eaff9640 affinity 39
+--- spread ---
+level 1 thread 0x14c3b5f15500 affinity 32
+level 1 thread 0x14c3b5bff640 affinity 36
+level 1 thread 0x14c3b59fe640 affinity 40
+level 1 thread 0x14c3b57fd640 affinity 44
+level 1 thread 0x14c3b55fc640 affinity 48
+level 1 thread 0x14c3b53fb640 affinity 52
+level 1 thread 0x14c3b51fa640 affinity 56
+level 1 thread 0x14c3b4ff9640 affinity 60
