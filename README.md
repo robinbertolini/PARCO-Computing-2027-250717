@@ -128,4 +128,3 @@ bash scripts/download_graphs.sh
 ```
 Verify that the printed `[result]` exact triangle counts match Section 2 (`ca-HepTh`: 28,339; `ca-CondMat`: 173,361; `ca-AstroPh`: 1,351,441; `facebook_combined`: 1,612,010; `com-dblp.ungraph`: 2,224,385; `K_500`: 20,708,500).
 
-- **Verification status**: _Pending colleague run — record name, machine, exact count match, and timing deviation % here once completed._
