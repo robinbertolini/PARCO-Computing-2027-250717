@@ -121,6 +121,3 @@ What to expect and why:
 - **Multi-NUMA Affinity**: `spread` increases linear STREAM Triad bandwidth by `+49%` (`76.9 -> 114.6 GB/s` across 2 NUMA sockets), yet cuts triangle-counting runtime by only `1.3%–3.7%` because irregular CSR lookups are latency/access-pattern bound rather than aggregate DRAM bandwidth bound.
 - **Roofline & `p=1` Baseline**: Arithmetic intensity is $\le 0.25\text{--}0.50$ integer ops/B ($25\text{--}50\times$ below the Xeon Gold 6252N ridge point). `tc_omp_dynamic` at $p=1$ outperforms `tc_serial` even though `tc_serial_ompflag` (`-fopenmp` without pragmas) matches `tc_serial`, isolating the gap to OpenMP parallel-region code generation rather than parallelism.
 
----
-
-*Note: This `README.md` was drafted with LLM assistance using the report and actual commands executed during development as reference for practical and reproducible usage.*
