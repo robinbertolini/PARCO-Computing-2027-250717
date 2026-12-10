@@ -1,9 +1,6 @@
-# Parallel Triangle Counting — Deliverable 1
+# Parallel Triangle Counting (OpenMP & Degree-Ordered CSR)
 
-**Course**: Introduction to Parallel Computing (a.y. 2026–2027), University of Trento  
-**Author**: Robin Bertolini  
-**Algorithm**: Cohen degree ordering + sorted lower-triangular CSR `L` + two-pointer intersection (baseline & OpenMP) + binary-search intersection (alternative kernel)  
-**Key Reference**: Azad, Buluç & Gilbert, *Parallel Triangle Counting and Enumeration Using Matrix Algebra*, IEEE IPDPSW 2015.
+Exact shared-memory parallel triangle counter in C11 + OpenMP using Cohen's non-decreasing degree ordering, strictly lower-triangular CSR `L`, and lock-free `reduction(+:total)`. Benchmarked on UniTN `hpc3` (`Xeon Gold 6252N`) across five SNAP networks and synthetic `K_500`, including multi-NUMA affinity, 50-run 95% CIs, STREAM/FMA Roofline modeling, and Cachegrind profiling.
 
 ---
 
@@ -12,119 +9,118 @@
 ```text
 ParallelDeliverableTRIANGLE/
 ├── src/
-│   ├── tc_common.h        # CSR types, SNAP loader + ID compaction, Cohen ordering, kernels, stats
-│   ├── tc_serial.c        # Pure sequential baseline (compiled without -fopenmp)
-│   ├── tc_omp_dynamic.c   # OpenMP parallel + schedule(dynamic, OMP_CHUNK)
-│   ├── tc_omp_static.c    # OpenMP parallel + schedule(static)
-│   └── tc_omp_binary.c    # OpenMP parallel + dynamic(64) + binary-search intersection
+│   ├── tc_common.h              # Graph loader, ID compaction, Cohen rank, CSR L, kernels, stats
+│   ├── tc_serial.c              # Sequential baseline (compiled without -fopenmp)
+│   ├── tc_omp_dynamic.c         # OpenMP dynamic(OMP_CHUNK) (default 64; 1/256 via -DOMP_CHUNK)
+│   ├── tc_omp_static.c          # OpenMP static schedule
+│   └── tc_omp_binary.c          # OpenMP dynamic(64) + binary-search intersection
 ├── scripts/
-│   ├── download_graphs.sh       # Downloads SNAP graphs (+ optional com-dblp) & builds K_500
-│   ├── validate_tiny.py         # Correctness check on 7 tiny graphs across all binaries/threads
-│   ├── run_exp0_baseline.sh     # Exp 0: tc_serial timing + preprocessing breakdown
-│   ├── run_exp1_scaling.sh      # Exp 1: Strong scaling (1,2,4,8 threads) using median & P90
+│   ├── download_graphs.sh       # Downloads SNAP graphs + generates K_500.txt
+│   ├── validate_tiny.py         # Correctness check on 7 tiny graphs (168 tests)
+│   ├── run_exp0_baseline.sh     # Exp 0: serial baseline + preprocessing timing
+│   ├── run_exp1_scaling.sh      # Exp 1: strong scaling (1,2,4,8 threads)
 │   ├── run_exp2_scheduling.sh   # Exp 2: static vs dynamic(1,64,256) @ 8 threads
-│   ├── run_exp3_intersection.sh # Exp 3: two-pointer vs binary-search @ 8 threads
+│   ├── run_exp3_intersection.sh # Exp 3: two-pointer vs binary search @ 8 threads
 │   ├── run_exp4_affinity.sh     # Exp 4: OMP_PROC_BIND=close vs spread @ 8 threads
-│   ├── run_exp5_perf.sh         # Exp 5: perf hardware counters (IPC, cache-misses)
-│   ├── graph_metadata.py        # |V|, |E|, degrees, wedges, transitivity, streamed bytes
-│   ├── plot_results.py          # All-in-one: generates results/figures.pdf + all PNGs
-│   ├── plot_roofline.py         # Roofline model plot (Xeon Gold 6252N)
-│   ├── plot_speedup.py          # Fig. 2 only: strong-scaling speedup
-│   ├── plot_scheduling.py       # Fig. 3 only: scheduling comparison
-│   ├── plot_intersection.py     # Fig. 4 only: two-pointer vs binary-search
-│   ├── make_tables.py           # Table III (tab:scaling) with 95% CI bounds → LaTeX + TSV
-│   ├── compute_ci.py            # 95% CI of median for every experiment group
-│   └── run_extra_b1_b6.sh       # Multi-NUMA, 50-run CI, B3/B4/B5/B6/B7/B8/B9 suite
-├── graphs/                    # Input edge lists + graphs/tiny/
-├── results/                   # Generated TSVs, raw_samples.tsv, env_info.txt, figures/
+│   ├── run_exp5_perf.sh         # Exp 5: perf counters (auto-skipped if blocked)
+│   ├── run_extra_b1_b6.sh       # Full 50-run multi-NUMA, Cachegrind, B4, STREAM, FMA suite
+│   ├── graph_metadata.py        # Computes |V|, |E|, degrees, wedges, transitivity, B_stream
+│   ├── compute_ci.py            # 95% rank-based CI of median -> results/ci_summary.tsv
+│   ├── make_tables.py           # Generates results/table_scaling.{tex,tsv}
+│   ├── plot_results.py          # Generates results/figures.pdf, PNGs, summary_metrics.tsv
+│   ├── plot_roofline.py         # Generates Roofline figure -> results/figures/fig_roofline.{png,pdf}
+│   ├── plot_speedup.py          # Standalone Fig. 2 (strong-scaling speedup)
+│   ├── plot_scheduling.py       # Standalone Fig. 3 (scheduling ablation)
+│   └── plot_intersection.py     # Standalone Fig. 4 (two-pointer vs binary search)
+├── graphs/                      # Input edge lists + graphs/tiny/
+├── results/                     # TSV outputs, raw_samples.tsv, logs, figures/
+├── report/                      # report.tex and compiled report.pdf
 ├── Makefile
-├── run_all.pbs                # End-to-end PBS job script for UniTN hpc3
-└── run_extra_experiments.pbs  # Multi-NUMA (B1), 50-run CI (B2), cachegrind/STREAM (B3-B9)
+├── run_all.pbs                  # Standard 10-run single-node PBS job
+└── run_extra_experiments.pbs    # 50-run multi-NUMA (ncpus=32) + diagnostics PBS job
 ```
 
 ---
 
-## 1. Build & Correctness Verification
+## Step-by-Step Reproduction on UniTN `hpc3`
 
+### 1. Login to the Cluster
 ```bash
+ssh <username>@hpc3-login.unitn.it
+cd ~/ParallelDeliverableTRIANGLE   # or your cloned directory
 module load GCC/13.3.0
-make clean && make
+```
+*(Note: `hpc3-login0` is a small login VM; all benchmarks run via PBS on physical compute nodes such as `hpc3-c11-n24`.)*
+
+### 2. Acquire & Sanitize Datasets
+```bash
+bash scripts/download_graphs.sh
+```
+This downloads the five SNAP edge lists (`ca-HepTh`, `ca-CondMat`, `ca-AstroPh`, `facebook_combined`, `com-dblp.ungraph`) and generates `graphs/K_500.txt` deterministically ($n=500$, $E=124{,}750$). Self-loop removal, symmetrization, deduplication, and sparse-ID compaction onto $[0, n-1]$ run automatically in `src/tc_common.h` (`load_edges()`).
+
+### 3. Build & Verify Correctness
+```bash
+make clean && make RUNS=50
+make serial_ompflag RUNS=50
 make verify
 ```
+`make verify` runs `scripts/validate_tiny.py` across all 6 binaries and $p \in \{1,2,4,8\}$ (168/168 tests must pass).
 
-Compiler flags:
-- `tc_serial`: `gcc -O3 -std=c11 -Wall -Wextra -march=native src/tc_serial.c -o bin/tc_serial -lm`
-- OpenMP targets: same flags plus `-fopenmp` (and `-DOMP_CHUNK=1|256` for `tc_omp_dyn1`/`tc_omp_dyn256`).
+### 4. Submit Benchmarks on Compute Nodes (PBS)
+- **Standard 10-run job** (single socket `ncpus=8`):
+  ```bash
+  qsub run_all.pbs
+  ```
+- **Full 50-run + Multi-NUMA + Diagnostics job** (recommended — spans >= 2 NUMA nodes via `select=1:ncpus=32:mem=32gb`):
+  ```bash
+  qsub run_extra_experiments.pbs
+  qstat -u $USER
+  ```
+  `run_extra_experiments.pbs` executes `scripts/run_extra_b1_b6.sh`, which runs:
+  - **Exp 0–4** (`BENCH_RUNS=50`) including multi-NUMA `close` vs `spread` (`OMP_DISPLAY_AFFINITY=TRUE`)
+  - **`numactl`** tests (`--membind=0` vs `--interleave=all`)
+  - **Serial vs `p=1` isolation** (`tc_serial`, `tc_serial_ompflag`, `OMP_PROC_BIND=false|close`)
+  - **Cachegrind** (binaries compiled with `-march=x86-64` so Valgrind avoids AVX-512 EVEX instructions)
+  - **STREAM Triad** (`close` vs `spread`) and **AVX-512 FMA** peak microbenchmark
+  - **Environment logging** (`results/env_info.txt`: `lscpu`, `numactl --hardware`, `Cpus_allowed_list`, `cpupower`)
 
-`make verify` runs `scripts/validate_tiny.py` on 7 tiny graphs (`K3`=1, `K4`=4, `K5`=10, `square_diag`=2, `two_K3_share_vertex`=2, `K3_3_bipartite`=0, `path5`=0) across all 6 binaries and thread counts `1, 2, 4, 8`.
+*(Run only one benchmark job at a time in the same directory so TSV files do not collide.)*
 
----
-
-## 2. Datasets & Preprocessing
-
-Run `bash scripts/download_graphs.sh` (already pre-populated in `graphs/`, except `com-dblp.ungraph.txt` if downloaded on the cluster):
-
-| Dataset | Source | Expected Triangles |
-|---|---|---:|
-| `ca-HepTh` | `https://snap.stanford.edu/data/ca-HepTh.txt.gz` | 28,339 |
-| `ca-CondMat` | `https://snap.stanford.edu/data/ca-CondMat.txt.gz` | 173,361 |
-| `ca-AstroPh` | `https://snap.stanford.edu/data/ca-AstroPh.txt.gz` | 1,351,441 |
-| `facebook_combined` | `https://snap.stanford.edu/data/facebook_combined.txt.gz` | 1,612,010 |
-| `com-dblp.ungraph` | `https://snap.stanford.edu/data/bigdata/communities/com-dblp.ungraph.txt.gz` | 2,224,385 |
-| `K_500` | Synthetic complete graph ($n=500, E=124{,}750$) | 20,708,500 |
-
-Preprocessing (`src/tc_common.h`, `load_edges()` + `build_degree_rank()` + `build_L()`):
-1. Skips comment/blank lines (`#`, `%`) and discards self-loops (`u == v`).
-2. Symmetrizes undirected edges by inserting both `(u,v)` and `(v,u)`, sorts, and deduplicates parallel edges.
-3. Compacts sparse/non-contiguous SNAP vertex IDs onto `[0, n-1]` while preserving relative order.
-4. Applies Cohen non-decreasing degree ordering (`O(n + d_max)` counting sort) and builds the strictly lower-triangular sorted CSR matrix `L`.
-5. `K_500.txt` is generated deterministically in `scripts/download_graphs.sh` via Python (`0 <= i < j < 500`, `124,750` edges).
-
----
-
-## 3. Running All Experiments on the Cluster (PBS)
-
+### 5. Generate Metrics, CIs, Tables & Figures (Python)
+`run_extra_experiments.pbs` invokes these automatically at the end, or you can re-run them manually on the cluster/local machine (requires `python3`, `numpy`, `matplotlib`):
 ```bash
-# Optional: download com-dblp.ungraph.txt on the cluster login node before submitting
-bash scripts/download_graphs.sh
-
-# Submit standard end-to-end benchmark + profiling + plotting job
-qsub run_all.pbs
-
-# Submit extended cluster suite (multi-NUMA B1, 50-run CI B2, cachegrind B3/B5,
-# serial-vs-OMP isolation B4, STREAM B6, peak FLOP/s B7, numactl B9)
-qsub run_extra_experiments.pbs
+python3 scripts/graph_metadata.py
+python3 scripts/compute_ci.py          # -> results/ci_summary.tsv (95% CI of median)
+python3 scripts/make_tables.py         # -> results/table_scaling.{tex,tsv}
+python3 scripts/plot_results.py        # -> results/figures.pdf + all PNGs + summary_metrics.tsv
+python3 scripts/plot_roofline.py       # -> results/figures/fig_roofline.{png,pdf}
+python3 scripts/plot_speedup.py        # -> results/figures/fig2_speedup.{png,pdf}
+python3 scripts/plot_scheduling.py     # -> results/figures/fig3_scheduling.{png,pdf}
+python3 scripts/plot_intersection.py   # -> results/figures/fig4_intersection.{png,pdf}
 ```
-
-Every benchmark runs **1 warm-up + `BENCH_RUNS` timed iterations** (default `BENCH_RUNS=10`; build with `make RUNS=50` for narrower 95% CI) over the counting kernel only (`omp_get_wtime()` / `CLOCK_MONOTONIC`), reporting **min, median, P90, max**, and saving all individual run times to `results/raw_samples.tsv`.
+To view the generated plots:
+- Open `results/figures.pdf` (all figures combined) or individual images under `results/figures/*.png` (copy locally via `scp` if running headless on `hpc3`).
+- Compile the LaTeX report: `cd report && pdflatex report.tex && pdflatex report.tex`.
 
 ---
 
-## 4. Regenerating Figures, Tables & Confidence Intervals
+## Expected Results & Interpretation
 
-```bash
-python3 scripts/compute_ci.py        # -> results/ci_summary.tsv (95% CI of median)
-python3 scripts/make_tables.py       # -> results/table_scaling.tex + .tsv
-python3 scripts/plot_results.py      # -> results/figures.pdf + all PNGs + summary_metrics.tsv
-python3 scripts/plot_roofline.py     # -> results/figures/fig_roofline.{png,pdf}
-python3 scripts/plot_speedup.py      # -> results/figures/fig2_speedup.{png,pdf}
-python3 scripts/plot_scheduling.py   # -> results/figures/fig3_scheduling.{png,pdf}
-python3 scripts/plot_intersection.py # -> results/figures/fig4_intersection.{png,pdf}
-```
+| Dataset | Exact Triangles | Expected $p=8$ `dyn64` Median | Expected $S_{\text{rel}}(8)$ / $S_{\text{abs}}(8)$ |
+|---|---:|---:|---:|
+| `ca-HepTh` | 28,339 | ~0.32 ms | ~4.0× / 4.1× |
+| `ca-CondMat` | 173,361 | ~1.66 ms | ~4.5× / 4.7× |
+| `ca-AstroPh` | 1,351,441 | ~10.24 ms | ~4.2× / 4.6× |
+| `facebook_combined` | 1,612,010 | ~6.41 ms | ~3.8× / 4.3× |
+| `com-dblp.ungraph` | 2,224,385 | ~11.32 ms | ~6.8× / 7.1× |
+| `K_500` | 20,708,500 | ~6.13 ms | ~3.6× / 5.8× |
+
+What to expect and why:
+- **Scheduling**: `static` degrades below $p=1$ on skewed graphs because Cohen degree ordering concentrates the heaviest rows at the end of `L` on the last thread. `dyn1` wins on compact skewed/dense graphs (`K_500` ~2.8 ms, `facebook_combined` ~3.7 ms), whereas `dyn64` wins on large sparse graphs (`com-dblp` ~11.3 ms vs ~22.5 ms for `dyn1`) by amortizing atomic queue overhead.
+- **Two-pointer vs Binary Search**: Two-pointer beats binary search across all graphs ($1.6\times$–$18.0\times$). On `K_500`, Cachegrind shows identical LL cache misses (`~75.6K`) but $39.7\times$ more branch mispredictions (`11.7%` vs `1.2%`) for binary search.
+- **Multi-NUMA Affinity**: `spread` increases linear STREAM Triad bandwidth by `+49%` (`76.9 -> 114.6 GB/s` across 2 NUMA sockets), yet cuts triangle-counting runtime by only `1.3%–3.7%` because irregular CSR lookups are latency/access-pattern bound rather than aggregate DRAM bandwidth bound.
+- **Roofline & `p=1` Baseline**: Arithmetic intensity is $\le 0.25\text{--}0.50$ integer ops/B ($25\text{--}50\times$ below the Xeon Gold 6252N ridge point). `tc_omp_dynamic` at $p=1$ outperforms `tc_serial` even though `tc_serial_ompflag` (`-fopenmp` without pragmas) matches `tc_serial`, isolating the gap to OpenMP parallel-region code generation rather than parallelism.
 
 ---
 
-## 5. Independent Reproduction (Colleague Verification)
-
-To verify reproducibility independently on another machine/account:
-```bash
-git clone https://github.com/robinbertolini/ParallelDeliverableTRIANGLE---Bertolini-Robin.git
-cd ParallelDeliverableTRIANGLE---Bertolini-Robin
-make clean && make && make verify
-bash scripts/download_graphs.sh
-./bin/tc_omp_dynamic graphs/ca-HepTh.txt 8 --single
-./bin/tc_omp_dynamic graphs/com-dblp.ungraph.txt 8 --single
-./bin/tc_omp_dynamic graphs/K_500.txt 8 --single
-```
-Verify that the printed `[result]` exact triangle counts match Section 2 (`ca-HepTh`: 28,339; `ca-CondMat`: 173,361; `ca-AstroPh`: 1,351,441; `facebook_combined`: 1,612,010; `com-dblp.ungraph`: 2,224,385; `K_500`: 20,708,500).
-
+*Note: This `README.md` was drafted with LLM assistance using the report and actual commands executed during development as reference for practical and reproducible usage.*
